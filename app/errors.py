@@ -1,13 +1,19 @@
 """One JSON error format for every error response (D11).
 
     {"error": {"code": "...", "message": "...", "details": [...]}}
+
+Status codes: 404 not_found, 405 method_not_allowed, 409 business-rule codes,
+422 validation_error, 500 internal_error, 503 database_unavailable or
+database_not_initialized.
 """
 
 import logging
 
+import psycopg
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
+from psycopg_pool import PoolTimeout
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 logger = logging.getLogger("app.errors")
@@ -32,6 +38,19 @@ class ApiError(Exception):
 
 def error_body(code, message, details=None):
     return {"error": {"code": code, "message": message, "details": details or []}}
+
+
+def not_found(entity, identifier):
+    return ApiError(404, "not_found", "{} {} does not exist.".format(entity, identifier))
+
+
+def conflict(code, message):
+    return ApiError(409, code, message)
+
+
+def invalid(field, message, location="body"):
+    return ApiError(422, "validation_error", "The request has 1 invalid field.",
+                    [{"location": location, "field": field, "message": message}])
 
 
 def _validation_details(exc):
@@ -63,6 +82,13 @@ def install_error_handlers(app: FastAPI):
         if exc.status_code == 404 and message == "Not Found":
             message = "No resource exists at this address."
         return JSONResponse(status_code=exc.status_code, content=error_body(code, message), headers=exc.headers)
+
+    @app.exception_handler(PoolTimeout)
+    @app.exception_handler(psycopg.OperationalError)
+    async def handle_database_unavailable(request: Request, exc: Exception):
+        logger.warning("Database unavailable on %s %s: %s", request.method, request.url.path, exc)
+        return JSONResponse(status_code=503, content=error_body(
+            "database_unavailable", "The database cannot be reached. Try again shortly."))
 
     @app.exception_handler(Exception)
     async def handle_unexpected_error(request: Request, exc: Exception):

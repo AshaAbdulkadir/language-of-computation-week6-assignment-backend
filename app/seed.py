@@ -17,7 +17,7 @@ Seeding runs once, inside the initialization transaction (BR-17).
 
 from datetime import timedelta
 
-LOAN_PERIOD_DAYS = 14
+from app.rules import LOAN_PERIOD_DAYS
 
 # first name, last name, email, status, member_since offset in days from the seed date
 MEMBERS = [
