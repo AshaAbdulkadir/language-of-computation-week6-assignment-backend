@@ -43,11 +43,14 @@ _DESCRIPTIONS = {
     404: "The record does not exist (code not_found).",
     409: "A business rule prevents the change. See error.code.",
     422: "The request is invalid (code validation_error). error.details lists each field.",
+    500: "An unexpected server error (code internal_error). No internal detail is returned.",
     503: "The database is unavailable (code database_unavailable).",
 }
 
 
-def error_responses(*status_codes):
-    """OpenAPI documentation for the error responses an endpoint can return."""
-    codes = sorted(set(status_codes) | {503})
-    return {code: {"model": ErrorResponse, "description": _DESCRIPTIONS[code]} for code in codes}
+def error_responses(*status_codes, descriptions=None):
+    """OpenAPI documentation for the error responses an endpoint can return.
+    Every endpoint can also return 500 (internal_error) and 503 (database unavailable)."""
+    texts = {**_DESCRIPTIONS, **(descriptions or {})}
+    codes = sorted(set(status_codes) | {500, 503})
+    return {code: {"model": ErrorResponse, "description": texts[code]} for code in codes}

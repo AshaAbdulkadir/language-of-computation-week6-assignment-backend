@@ -98,8 +98,7 @@ def test_openapi_describes_every_endpoint_and_error(ro_api):
         for code, response in responses.items():
             if code.startswith(("4", "5")):
                 assert response["content"]["application/json"]["schema"]["$ref"].endswith("/ErrorResponse"), (path, method, code)
-        if path != "/api/health":
-            assert "503" in responses, (path, method)
+        assert {"500", "503"} <= set(responses), (path, method)        # every operation documents both
 
 
 def test_openapi_request_schemas_match_the_rules(ro_api):
@@ -112,3 +111,111 @@ def test_openapi_request_schemas_match_the_rules(ro_api):
     assert set(schemas["LoanCounts"]["properties"]) == {"all", "active", "on_loan", "due_soon", "overdue", "returned"}
     params = {p["name"] for p in ro_api.get("/openapi.json").json()["paths"]["/api/books"]["get"]["parameters"]}
     assert params == {"q", "year", "available", "sort", "order", "page", "page_size"}
+
+
+# ---------------------------------------------------------------- documented errors match behavior
+
+# For every operation: one real request per documented 404, 409, and 422 response.
+DOCUMENTED_ERROR_CASES = {
+    ("/api/health", "get"): {},
+    ("/api/dashboard", "get"): {},
+    ("/api/ingestion/runs", "get"): {},
+    ("/api/books", "get"): {422: ("GET", "/api/books?page=0", None)},
+    ("/api/books", "post"): {409: ("POST", "/api/books", {"title": "T", "authors": "A", "isbn": "0439023483"}),
+                             422: ("POST", "/api/books", {})},
+    ("/api/books/{book_id}", "get"): {404: ("GET", "/api/books/999999", None), 422: ("GET", "/api/books/0", None)},
+    ("/api/books/{book_id}", "patch"): {404: ("PATCH", "/api/books/999999", {"title": "X"}),
+                                        409: ("PATCH", "/api/books/2", {"title": "X"}),
+                                        422: ("PATCH", "/api/books/2", {})},
+    ("/api/books/{book_id}", "delete"): {404: ("DELETE", "/api/books/999999", None),
+                                         409: ("DELETE", "/api/books/2", None),
+                                         422: ("DELETE", "/api/books/0", None)},
+    ("/api/members", "get"): {422: ("GET", "/api/members?status=inactive", None)},
+    ("/api/members", "post"): {409: ("POST", "/api/members", {"first_name": "A", "last_name": "B",
+                                                              "email": "avery.brooks@example.edu"}),
+                               422: ("POST", "/api/members", {})},
+    ("/api/members/{member_id}", "get"): {404: ("GET", "/api/members/999", None), 422: ("GET", "/api/members/0", None)},
+    ("/api/members/{member_id}", "patch"): {404: ("PATCH", "/api/members/999", {"status": "active"}),
+                                            409: ("PATCH", "/api/members/6", {"email": "avery.brooks@example.edu"}),
+                                            422: ("PATCH", "/api/members/6", {})},
+    ("/api/members/{member_id}", "delete"): {404: ("DELETE", "/api/members/999", None),
+                                             409: ("DELETE", "/api/members/1", None),
+                                             422: ("DELETE", "/api/members/0", None)},
+    ("/api/loans", "get"): {422: ("GET", "/api/loans?status=late", None)},
+    ("/api/loans", "post"): {404: ("POST", "/api/loans", {"book_id": 999999, "member_id": 6}),
+                             409: ("POST", "/api/loans", {"book_id": 1, "member_id": 6}),
+                             422: ("POST", "/api/loans", {})},
+    ("/api/loans/{loan_id}", "get"): {404: ("GET", "/api/loans/999", None), 422: ("GET", "/api/loans/0", None)},
+    ("/api/loans/{loan_id}/return", "post"): {404: ("POST", "/api/loans/999/return", None),
+                                              409: ("POST", "/api/loans/7/return", None),
+                                              422: ("POST", "/api/loans/0/return", None)},
+}
+EXPECTED_CODE = {404: "not_found", 422: "validation_error"}
+
+# One concrete URL per operation, for the 500 and 503 checks.
+CONCRETE = {
+    ("/api/health", "get"): ("GET", "/api/health", None),
+    ("/api/dashboard", "get"): ("GET", "/api/dashboard", None),
+    ("/api/ingestion/runs", "get"): ("GET", "/api/ingestion/runs", None),
+    ("/api/books", "get"): ("GET", "/api/books", None),
+    ("/api/books", "post"): ("POST", "/api/books", {"title": "T", "authors": "A"}),
+    ("/api/books/{book_id}", "get"): ("GET", "/api/books/1", None),
+    ("/api/books/{book_id}", "patch"): ("PATCH", "/api/books/1", {"title": "X"}),
+    ("/api/books/{book_id}", "delete"): ("DELETE", "/api/books/1", None),
+    ("/api/members", "get"): ("GET", "/api/members", None),
+    ("/api/members", "post"): ("POST", "/api/members", {"first_name": "A", "last_name": "B", "email": "a@example.edu"}),
+    ("/api/members/{member_id}", "get"): ("GET", "/api/members/1", None),
+    ("/api/members/{member_id}", "patch"): ("PATCH", "/api/members/1", {"status": "active"}),
+    ("/api/members/{member_id}", "delete"): ("DELETE", "/api/members/1", None),
+    ("/api/loans", "get"): ("GET", "/api/loans", None),
+    ("/api/loans", "post"): ("POST", "/api/loans", {"book_id": 1, "member_id": 6}),
+    ("/api/loans/{loan_id}", "get"): ("GET", "/api/loans/1", None),
+    ("/api/loans/{loan_id}/return", "post"): ("POST", "/api/loans/1/return", None),
+}
+
+
+def send(client, method, path, body):
+    return client.request(method, path, json=body) if body is not None else client.request(method, path)
+
+
+def test_every_documented_4xx_response_happens(api):
+    spec = api.get("/openapi.json").json()
+    for (path, method), cases in DOCUMENTED_ERROR_CASES.items():
+        documented = {int(c) for c in spec["paths"][path][method]["responses"] if c[0] in "45"} - {500, 503}
+        assert documented == set(cases), (path, method, documented)
+        for status, (verb, url, body) in cases.items():
+            response = send(api, verb, url, body)
+            assert response.status_code == status, (verb, url, response.text)
+            if status in EXPECTED_CODE:
+                assert_error(response, status, EXPECTED_CODE[status])
+            else:
+                assert_error(response, status, response.json()["error"]["code"])
+
+
+class _BrokenPool:
+    """Stands in for the connection pool to force a failure on every operation."""
+
+    def __init__(self, exc):
+        self.exc = exc
+
+    def connection(self, *args, **kwargs):
+        raise self.exc
+
+
+def test_every_operation_returns_500_and_503_as_documented(ro_db_url, seed_date):
+    from psycopg_pool import PoolTimeout
+
+    assert set(CONCRETE) == set(DOCUMENTED_ERROR_CASES)
+    client = make_client(ro_db_url, today=seed_date, raise_server_exceptions=False)
+    with client:
+        real_pool = client.app.state.pool
+        try:
+            for exc, status, code in ((RuntimeError("boom"), 500, "internal_error"),
+                                      (PoolTimeout("no connection"), 503, "database_unavailable")):
+                client.app.state.pool = _BrokenPool(exc)
+                for operation, (verb, url, body) in CONCRETE.items():
+                    response = send(client, verb, url, body)
+                    assert_error(response, status, code)
+                    assert "boom" not in response.text, operation
+        finally:
+            client.app.state.pool = real_pool

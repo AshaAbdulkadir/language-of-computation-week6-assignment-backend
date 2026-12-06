@@ -9,7 +9,7 @@ from psycopg_pool import PoolTimeout
 from pydantic import BaseModel
 
 from app.errors import ApiError
-from app.schemas.common import ErrorResponse
+from app.schemas.common import error_responses
 
 router = APIRouter(prefix="/api", tags=["health"])
 
@@ -26,7 +26,8 @@ class HealthResponse(BaseModel):
     "/health",
     response_model=HealthResponse,
     summary="Check that the API and its database are working",
-    responses={503: {"model": ErrorResponse, "description": "The database is unreachable or not yet initialized."}},
+    responses=error_responses(descriptions={503: "The database is unreachable (code database_unavailable) "
+                                                  "or not yet initialized (code database_not_initialized)."}),
 )
 def health(request: Request):
     pool = request.app.state.pool
