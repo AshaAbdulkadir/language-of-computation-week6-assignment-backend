@@ -95,3 +95,87 @@ Ownership and authentication were already `AshaAbdulkadir`, but commits carried 
 
 **Open items**
 - Not yet done: the books, members, loans, and dashboard endpoints; the collaborator invitation; the handoff to George.
+
+## 2026-12-06: API and business logic (Step 4)
+
+**Done**
+- **Shared infrastructure:**
+  - business rule constants (`app/rules.py`)
+  - dictionary rows, read snapshots, and write transactions (`app/db.py`)
+  - database failures mapped to 503 on every endpoint
+  - the error helpers, and request models that forbid unknown fields
+  - search, sorting, and paging helpers, and a replaceable "today"
+- **Endpoints:** books (5), members (5), loans (4), the dashboard, and the optional ingestion runs endpoint, alongside health.
+- **Tests:** 90 new: API, concurrency, dashboard reconciliation, error format, CORS, OpenAPI, and unit tests. Write tests use a fresh copy of a template database each time.
+- **Verification:**
+  - Ran both suites: 162 and 59 passed.
+  - Injected three faults to confirm the tests catch them.
+  - Collected real HTTP evidence in a disposable Compose project.
+  - Recreated the operational API on the new image, using read-only checks only.
+- **Commits:** six implementation commits plus documentation, all as `Asha Abdulkadir <108083155+AshaAbdulkadir@users.noreply.github.com>`.
+
+**Decisions made while implementing** (also in `ARCHITECTURE_DECISIONS.md`)
+- **S2 for lent manual books:** title, authors, and ISBN lock once a book has loan history, while publication year stays editable. This adds the code `book_identity_locked`.
+- **Identifier limits:** IDs above 2147483647 are rejected with 422. Without that, they would overflow PostgreSQL `integer` and return 500.
+- **Dashboard shape:** the dashboard's `loans` uses the same shape as the loan list's `counts`, so it gains `all`.
+- **Search length:** `q` is limited to 200 characters instead of 10 words.
+- All of these are listed with their frontend impact in `API_CONTRACT.md`.
+
+**AI mistakes and corrections**
+
+| # | Mistake | Effect | Correction |
+|---|---|---|---|
+| 8 | Wrote `count(*) AS all`. `all` is a reserved word in PostgreSQL. | Would have failed every loan list request | Caught on review before the first run; quoted as `"all"` |
+| 9 | Declared each path parameter as one shared `Path(...)` object reused by several endpoints | Risk of FastAPI sharing state between endpoints | Changed to `Annotated[int, Path(...)]` before the first run |
+| 10 | Named a test fixture `sql`, which shadowed `from psycopg import sql` in the same `conftest.py` | First run: 1 error at setup (`'FixtureFunctionDefinition' object has no attribute 'SQL'`) | Imported the module as `pgsql` |
+| 11 | Picked `4390234830` as an "invalid ISBN" without checking that its check digit was actually wrong | The test could have been wrong | Replaced, before running, with the 9-digit `043902348`, which is certainly invalid and also proves manual entry is not padded (A7) |
+| 12 | Left a meaningless alias assignment in a dashboard test helper | Untidy code | Removed |
+| 13 | Counted 161 tests from the recorded `-s` output, because the recovery test's printed line split its result line | Possible miscount in the report | Rechecked: pytest collected and passed 162 |
+| 14 | The randomized 12-request race alone did not detect a missing member lock (fault M1) | A race test alone would have given false confidence | Kept the deterministic lock test that does detect it, and recorded this in `TEST_RESULTS.md` |
+
+**Observed limitations**
+- **CORS rejection format.** A CORS preflight from an origin that isn't allowed gets Starlette's plain-text 400, not the JSON error body.
+- **Accents.** Search does not fold accents.
+- **Single worker.** Uvicorn runs one worker, which is enough for local use.
+- **Demo data drifts.** Statuses move as days pass, because the demonstration loans are dated relative to first start (A9). For the 2026-12-10 presentation, statuses will have moved four days. Any fresh demonstration database must be prepared in a disposable project, never by resetting the operational one (S1).
+- **Deprecation warning.** The `httpx2` warning from the test client is still present.
+
+**Open items**
+- Review and merge of the `feature/api` pull request (D1).
+- Not yet done: the collaborator invitation, the handoff to George, a real-browser CORS check, and the Windows check.
+
+## 2026-12-06: Final validation and merge (Step 5)
+
+**Done**
+- **OpenAPI fix:** every operation now documents 500 and 503. Two tests now hold the documentation to behavior: for every operation, each documented 404, 409, and 422 response is triggered by a real request, and 500 and 503 are triggered for all 17 operations.
+- **Documented exceptions and limitations:**
+  - the plain-text 400 for a rejected CORS preflight, documented as the one exception to the JSON error format
+  - accent-sensitive search
+  - the test client deprecation warning, which needs no dependency change
+- **End-to-end validation** in a disposable project from a fresh clone:
+  - an uncached build
+  - initial data, the full API, Swagger
+  - the original `report.html` with an exported log in a real browser
+  - real-browser CORS from an approved and an unapproved origin
+  - persistence, database outage and recovery, and a destructive reset confined to the disposable volume
+- **Documentation:**
+  - Saved `docs/openapi.json` from the running API.
+  - Wrote `docs/FRONTEND_INTEGRATION.md` for George.
+  - Rewrote the README for macOS and Windows users.
+  - Brought the contract, rules, decisions, provenance, and test results up to date.
+- **George's repository:** checked again, read-only. It was unchanged since 2026-12-05 and had no open pull requests, so his questions are as recorded.
+
+**AI mistakes and corrections**
+
+| # | Mistake | Effect | Correction |
+|---|---|---|---|
+| 15 | The Step 4 report said every 4xx and 5xx response was documented, but the OpenAPI summary listed no 500 responses | An overstated claim in the report; found by Asha's review | Added 500 to every operation, and added tests that compare documented errors with actual responses for all 17 operations |
+| 16 | The first draft of `FRONTEND_INTEGRATION.md` promised George that any later change "will not remove or rename existing fields", a commitment made on Asha's behalf | Would have committed Asha to a policy she had not approved | Reworded before commit: no further changes are planned, and Asha will tell George before any change is merged |
+
+**Verified observation:** an uncached build's log showed one `CACHED` step. It was checked rather than assumed: the step is `WORKDIR /app`, and every Python package was downloaded again.
+
+**Open items after this step**
+- Windows confirmation (George).
+- The collaborator invitation to `AshaAbdulkadir` (George sends it) and Asha's invitation of `Georgec4444` to the backend.
+- Sending the handoff, and the Canvas submission.
+- Optionally, preparing a fresh demonstration database for the 2026-12-10 presentation, in a disposable project (S1).

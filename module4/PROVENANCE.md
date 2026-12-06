@@ -37,3 +37,10 @@ Not copied: the Module 4 `books.db`, `ingestion-log.json`, archive drafts, the p
 > This work is licensed under the Creative Commons Attribution-ShareAlike 4.0 International License.
 
 License: <https://creativecommons.org/licenses/by-sa/4.0/>. `books.csv` is redistributed here unchanged (SHA-256 `4d21d0e0433128657c752e3a3d0405ac0ec11675d6c70c64cb0abf4ab1acb76a`, identical to the upstream file). `books-batch2.csv` is a course-supplied file in the same format, used only for testing. Both data files remain under CC BY-SA 4.0.
+
+## Verification
+
+- `SHA256SUMS` is checked on every test run (`tests/regression/test_module4_provenance.py`) and was confirmed on fresh clones on 2026-12-06.
+- `books-batch2.csv` has CRLF line endings. `.gitattributes` exempts this folder from line-ending conversion, so every clone receives the bytes exactly as copied.
+- The unchanged 59-case Module 4 suite passes in the container (Python 3.13) and on the original host (Python 3.9), with the same test names and outcomes as `test-results.txt`.
+- `report.html`, byte-identical to the Module 4 original, opened an `ingestion-log.json` exported from PostgreSQL in headless Google Chrome 153. It showed 1 run: 10,000 read, 10,000 loaded, 763 warnings, 741 rows with warnings, and 15,849 repairs.

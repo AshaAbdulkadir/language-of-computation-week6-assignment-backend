@@ -14,7 +14,7 @@ import os
 import psycopg
 import pytest
 from fastapi.testclient import TestClient
-from psycopg import sql
+from psycopg import sql as pgsql
 
 from app.config import Settings
 from app.ingestion.loader import BOOKS_CSV, run_staging
@@ -54,14 +54,14 @@ def disposable_url(label):
 def recreate_database(url):
     name = assert_disposable(url, OPERATIONAL_URL)
     with psycopg.connect(with_database(url, "postgres"), autocommit=True) as conn:
-        conn.execute(sql.SQL("DROP DATABASE IF EXISTS {} WITH (FORCE)").format(sql.Identifier(name)))
-        conn.execute(sql.SQL("CREATE DATABASE {}").format(sql.Identifier(name)))
+        conn.execute(pgsql.SQL("DROP DATABASE IF EXISTS {} WITH (FORCE)").format(pgsql.Identifier(name)))
+        conn.execute(pgsql.SQL("CREATE DATABASE {}").format(pgsql.Identifier(name)))
 
 
 def drop_database(url):
     name = assert_disposable(url, OPERATIONAL_URL)
     with psycopg.connect(with_database(url, "postgres"), autocommit=True) as conn:
-        conn.execute(sql.SQL("DROP DATABASE IF EXISTS {} WITH (FORCE)").format(sql.Identifier(name)))
+        conn.execute(pgsql.SQL("DROP DATABASE IF EXISTS {} WITH (FORCE)").format(pgsql.Identifier(name)))
 
 
 def operational_fingerprint():
@@ -128,7 +128,86 @@ def disposable_db():
         drop_database(url)
 
 
-def make_client(database_url):
+def make_client(database_url, today=None, raise_server_exceptions=True):
     settings = Settings(database_url=database_url, cors_origins=[TEST_ORIGIN], app_timezone=TIMEZONE,
                         seed_demo_data=True)
-    return TestClient(create_app(settings))
+    client = TestClient(create_app(settings), raise_server_exceptions=raise_server_exceptions)
+    if today is not None:
+        client.app.state.today = lambda: today
+    return client
+
+
+def clone_database(template_url, url):
+    """Create a disposable database as a copy of an initialized template (fast)."""
+    template = assert_disposable(template_url, OPERATIONAL_URL)
+    name = assert_disposable(url, OPERATIONAL_URL)
+    with psycopg.connect(with_database(url, "postgres"), autocommit=True) as conn:
+        conn.execute(pgsql.SQL("DROP DATABASE IF EXISTS {} WITH (FORCE)").format(pgsql.Identifier(name)))
+        conn.execute(pgsql.SQL("CREATE DATABASE {} TEMPLATE {}").format(pgsql.Identifier(name), pgsql.Identifier(template)))
+
+
+# ---------------------------------------------------------------------------
+# API test fixtures (Step 4). Each write test gets its own copy of an
+# initialized database; read-only tests share one copy. The app's "today" is
+# frozen to the seed date, so loan statuses are deterministic.
+# ---------------------------------------------------------------------------
+
+@pytest.fixture(scope="session")
+def template_db_url():
+    if not TEST_URL:
+        pytest.skip("TEST_DATABASE_URL is not set. Run the tests with: docker compose run --rm api pytest")
+    url = disposable_url("template")
+    recreate_database(url)
+    initialize(url, TIMEZONE, seed_demo_data=True, log=silent)
+    yield url
+    drop_database(url)
+
+
+@pytest.fixture(scope="session")
+def seed_date(template_db_url):
+    from datetime import date
+    with psycopg.connect(template_db_url) as conn:
+        value = conn.execute("SELECT value FROM app_meta WHERE key = 'seed_date'").fetchone()[0]
+    return date.fromisoformat(value)
+
+
+@pytest.fixture(scope="session")
+def ro_db_url(template_db_url):
+    url = disposable_url("readonly")
+    clone_database(template_db_url, url)
+    yield url
+    drop_database(url)
+
+
+@pytest.fixture(scope="session")
+def ro_api(ro_db_url, seed_date):
+    """Client for tests that only read. Never use it for requests that change data."""
+    with make_client(ro_db_url, today=seed_date) as client:
+        yield client
+
+
+@pytest.fixture(scope="session")
+def ro_sql(ro_db_url):
+    with psycopg.connect(ro_db_url, autocommit=True) as conn:
+        conn.read_only = True
+        yield conn
+
+
+@pytest.fixture
+def fresh_db_url(template_db_url):
+    url = disposable_url("fn")
+    clone_database(template_db_url, url)
+    yield url
+    drop_database(url)
+
+
+@pytest.fixture
+def api(fresh_db_url, seed_date):
+    with make_client(fresh_db_url, today=seed_date) as client:
+        yield client
+
+
+@pytest.fixture
+def sql(fresh_db_url):
+    with psycopg.connect(fresh_db_url, autocommit=True) as conn:
+        yield conn

@@ -1,0 +1,437 @@
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-8.4.2, pluggy-1.6.0 -- /usr/local/bin/python
+rootdir: /app
+configfile: pytest.ini
+testpaths: tests
+plugins: anyio-4.16.0
+collecting ... collected 162 items
+
+tests/api/test_books_api.py::test_default_list_is_paginated_and_sorted_by_title PASSED
+tests/api/test_books_api.py::test_paging_is_deterministic_and_pages_do_not_overlap PASSED
+tests/api/test_books_api.py::test_page_beyond_the_end_is_empty_but_keeps_totals PASSED
+tests/api/test_books_api.py::test_year_sort_puts_bce_first_and_unknown_years_last PASSED
+tests/api/test_books_api.py::test_sort_by_book_id_desc PASSED
+tests/api/test_books_api.py::test_invalid_list_parameters_are_rejected PASSED
+tests/api/test_books_api.py::test_search_requires_every_word_and_ignores_case PASSED
+tests/api/test_books_api.py::test_search_words_can_match_different_fields PASSED
+tests/api/test_books_api.py::test_search_isbn_with_hyphens_or_spaces PASSED
+tests/api/test_books_api.py::test_search_by_year_word_and_year_filter PASSED
+tests/api/test_books_api.py::test_search_treats_like_wildcards_literally PASSED
+tests/api/test_books_api.py::test_search_with_no_matches PASSED
+tests/api/test_books_api.py::test_availability_filter_matches_independent_count PASSED
+tests/api/test_books_api.py::test_imported_book_detail_keeps_raw_fields PASSED
+tests/api/test_books_api.py::test_bce_and_unknown_years PASSED
+tests/api/test_books_api.py::test_missing_and_invalid_book_ids PASSED
+tests/api/test_books_api.py::test_create_manual_book_with_one_copy PASSED
+tests/api/test_books_api.py::test_create_with_979_isbn13_has_no_isbn10 PASSED
+tests/api/test_books_api.py::test_create_without_isbn_or_year PASSED
+tests/api/test_books_api.py::test_create_rejects_invalid_isbns PASSED
+tests/api/test_books_api.py::test_create_rejects_invalid_years PASSED
+tests/api/test_books_api.py::test_create_rejects_missing_blank_extra_and_mistyped_fields PASSED
+tests/api/test_books_api.py::test_duplicate_isbns_are_refused PASSED
+tests/api/test_books_api.py::test_imported_books_cannot_be_edited_or_deleted PASSED
+tests/api/test_books_api.py::test_manual_book_edits_before_any_loan PASSED
+tests/api/test_books_api.py::test_edit_requests_are_validated PASSED
+tests/api/test_books_api.py::test_lent_manual_book_keeps_its_identity_and_history PASSED
+tests/api/test_books_api.py::test_delete_manual_book_never_lent PASSED
+tests/api/test_books_api.py::test_dates_in_responses_are_iso PASSED
+tests/api/test_concurrency.py::test_twenty_members_race_for_one_copy PASSED
+tests/api/test_concurrency.py::test_one_member_races_for_twelve_books PASSED
+tests/api/test_concurrency.py::test_locked_copy_is_skipped_not_double_assigned PASSED
+tests/api/test_concurrency.py::test_member_lock_serializes_checkouts_for_the_limit PASSED
+tests/api/test_dashboard_api.py::test_dashboard_matches_independent_sql PASSED
+tests/api/test_dashboard_api.py::test_dashboard_agrees_with_the_list_endpoints PASSED
+tests/api/test_dashboard_api.py::test_dashboard_follows_checkout_and_return PASSED
+tests/api/test_dashboard_api.py::test_dashboard_follows_the_date PASSED
+tests/api/test_dashboard_api.py::test_ingestion_runs_endpoint PASSED
+tests/api/test_errors_cors_openapi.py::test_error_format_for_every_kind_of_error PASSED
+tests/api/test_errors_cors_openapi.py::test_unexpected_errors_return_500_without_internals PASSED
+tests/api/test_errors_cors_openapi.py::test_database_unavailable_then_recovers recovered after 0.1 s
+PASSED
+tests/api/test_errors_cors_openapi.py::test_cors_preflight_for_a_write_from_the_frontend PASSED
+tests/api/test_errors_cors_openapi.py::test_cors_rejects_other_origins PASSED
+tests/api/test_errors_cors_openapi.py::test_openapi_describes_every_endpoint_and_error PASSED
+tests/api/test_errors_cors_openapi.py::test_openapi_request_schemas_match_the_rules PASSED
+tests/api/test_loans_api.py::test_list_with_complete_counts PASSED
+tests/api/test_loans_api.py::test_each_status_filter_agrees_with_its_count PASSED
+tests/api/test_loans_api.py::test_counts_ignore_status_and_page_but_follow_search PASSED
+tests/api/test_loans_api.py::test_member_and_book_filters PASSED
+tests/api/test_loans_api.py::test_status_boundaries_on_the_seed_date PASSED
+tests/api/test_loans_api.py::test_statuses_move_with_the_date PASSED
+tests/api/test_loans_api.py::test_checkout_sets_server_dates_and_updates_inventory PASSED
+tests/api/test_loans_api.py::test_client_cannot_choose_dates PASSED
+tests/api/test_loans_api.py::test_checkout_validation PASSED
+tests/api/test_loans_api.py::test_suspended_member_cannot_borrow PASSED
+tests/api/test_loans_api.py::test_five_loan_limit_counts_overdue_loans PASSED
+tests/api/test_loans_api.py::test_no_available_copy PASSED
+tests/api/test_loans_api.py::test_cannot_borrow_two_copies_of_one_book PASSED
+tests/api/test_loans_api.py::test_return_then_duplicate_return PASSED
+tests/api/test_loans_api.py::test_suspended_member_can_return PASSED
+tests/api/test_loans_api.py::test_returned_copy_can_be_borrowed_again PASSED
+tests/api/test_members_api.py::test_list_sorted_by_last_name_with_loan_counts PASSED
+tests/api/test_members_api.py::test_search_filter_sort_and_paging PASSED
+tests/api/test_members_api.py::test_detail_and_deletable PASSED
+tests/api/test_members_api.py::test_register_member PASSED
+tests/api/test_members_api.py::test_email_must_be_unique_ignoring_case PASSED
+tests/api/test_members_api.py::test_registration_validation PASSED
+tests/api/test_members_api.py::test_edit_member PASSED
+tests/api/test_members_api.py::test_remove_member PASSED
+tests/integration/test_api_foundation.py::test_health_ok PASSED
+tests/integration/test_api_foundation.py::test_health_503_when_database_unreachable PASSED
+tests/integration/test_api_foundation.py::test_health_503_when_database_not_initialized PASSED
+tests/integration/test_api_foundation.py::test_openapi_and_docs_served PASSED
+tests/integration/test_api_foundation.py::test_unknown_route_uses_error_format PASSED
+tests/integration/test_api_foundation.py::test_cors_allows_the_frontend_origin PASSED
+tests/integration/test_api_foundation.py::test_cors_ignores_other_origins PASSED
+tests/integration/test_constraints.py::test_database_rejects[second open loan on the same copy] PASSED
+tests/integration/test_constraints.py::test_database_rejects[due date not after checkout] PASSED
+tests/integration/test_constraints.py::test_database_rejects[return before checkout] PASSED
+tests/integration/test_constraints.py::test_database_rejects[loan for a copy that does not exist] PASSED
+tests/integration/test_constraints.py::test_database_rejects[duplicate email (same case)] PASSED
+tests/integration/test_constraints.py::test_database_rejects[email not stored lowercased] PASSED
+tests/integration/test_constraints.py::test_database_rejects[malformed email] PASSED
+tests/integration/test_constraints.py::test_database_rejects[unknown member status] PASSED
+tests/integration/test_constraints.py::test_database_rejects[untrimmed member name] PASSED
+tests/integration/test_constraints.py::test_database_rejects[delete a member with loan history] PASSED
+tests/integration/test_constraints.py::test_database_rejects[delete a book whose copy has loan history (cascade blocked)] PASSED
+tests/integration/test_constraints.py::test_database_rejects[blank title] PASSED
+tests/integration/test_constraints.py::test_database_rejects[missing authors] PASSED
+tests/integration/test_constraints.py::test_database_rejects[unknown book source] PASSED
+tests/integration/test_constraints.py::test_database_rejects[ISMN 9790 value as a cleaned ISBN-13] PASSED
+tests/integration/test_constraints.py::test_database_rejects[malformed cleaned ISBN-10] PASSED
+tests/integration/test_constraints.py::test_database_rejects[cleaned ISBN-13 already owned by another book] PASSED
+tests/integration/test_constraints.py::test_database_rejects[goodreads id already owned by another book] PASSED
+tests/integration/test_constraints.py::test_database_rejects[publication year out of range] PASSED
+tests/integration/test_constraints.py::test_database_rejects[ingestion outcomes that do not add up (R32)] PASSED
+tests/integration/test_constraints.py::test_returned_copy_can_be_lent_again PASSED
+tests/integration/test_constraints.py::test_book_without_loan_history_can_be_deleted_with_its_copies PASSED
+tests/integration/test_constraints.py::test_rollbacks_left_shared_data_unchanged PASSED
+tests/integration/test_idempotency.py::test_reinitialization_creates_no_duplicates PASSED
+tests/integration/test_idempotency.py::test_application_changes_survive_reinitialization PASSED
+tests/integration/test_idempotency.py::test_module4_engine_repeat_delivery_is_skipped PASSED
+tests/integration/test_initialization.py::test_init_summary PASSED
+tests/integration/test_initialization.py::test_exactly_10000_imported_books PASSED
+tests/integration/test_initialization.py::test_batch2_is_not_loaded PASSED
+tests/integration/test_initialization.py::test_one_synthetic_copy_per_imported_book PASSED
+tests/integration/test_initialization.py::test_ingestion_run_recorded_with_counts PASSED
+tests/integration/test_initialization.py::test_log_entry_preserves_warnings_and_review_records PASSED
+tests/integration/test_initialization.py::test_export_reproduces_module4_log_format PASSED
+tests/integration/test_initialization.py::test_markers_recorded PASSED
+tests/integration/test_initialization.py::test_seed_covers_approved_scenarios PASSED
+tests/integration/test_reconciliation.py::test_every_field_reconciles PASSED
+tests/integration/test_reconciliation.py::test_special_values_preserved PASSED
+tests/integration/test_reconciliation.py::test_staging_columns_are_module4_columns PASSED
+tests/regression/test_module4_provenance.py::test_every_copied_file_matches_its_recorded_sha256 PASSED
+tests/regression/test_module4_provenance.py::test_no_unrecorded_files_in_module4 PASSED
+tests/regression/test_module4_provenance.py::test_books_csv_is_the_original_dataset PASSED
+tests/unit/test_query_and_isbn.py::test_like_pattern_escapes_wildcards_and_backslashes PASSED
+tests/unit/test_query_and_isbn.py::test_isbn_candidate[0-439-02348-3-0439023483] PASSED
+tests/unit/test_query_and_isbn.py::test_isbn_candidate[978 0 439 02348 1-9780439023481] PASSED
+tests/unit/test_query_and_isbn.py::test_isbn_candidate[031200009x-031200009X] PASSED
+tests/unit/test_query_and_isbn.py::test_isbn_candidate[hunger-None] PASSED
+tests/unit/test_query_and_isbn.py::test_isbn_candidate[12345-None] PASSED
+tests/unit/test_query_and_isbn.py::test_isbn_candidate[-None] PASSED
+tests/unit/test_query_and_isbn.py::test_isbn_candidate[None-None] PASSED
+tests/unit/test_query_and_isbn.py::test_word_conditions_bind_every_value PASSED
+tests/unit/test_query_and_isbn.py::test_page_envelope PASSED
+tests/unit/test_query_and_isbn.py::test_valid_manual_isbns[0306406152-expected0] PASSED
+tests/unit/test_query_and_isbn.py::test_valid_manual_isbns[0-306-40615-2-expected1] PASSED
+tests/unit/test_query_and_isbn.py::test_valid_manual_isbns[978-0-306-40615-7-expected2] PASSED
+tests/unit/test_query_and_isbn.py::test_valid_manual_isbns[031200009x-expected3] PASSED
+tests/unit/test_query_and_isbn.py::test_invalid_manual_isbns[0306406153] PASSED
+tests/unit/test_query_and_isbn.py::test_invalid_manual_isbns[9780306406158] PASSED
+tests/unit/test_query_and_isbn.py::test_invalid_manual_isbns[9790439139601] PASSED
+tests/unit/test_query_and_isbn.py::test_invalid_manual_isbns[306406152] PASSED
+tests/unit/test_query_and_isbn.py::test_invalid_manual_isbns[03064061520] PASSED
+tests/unit/test_query_and_isbn.py::test_invalid_manual_isbns[9.78043902348e+12] PASSED
+tests/unit/test_query_and_isbn.py::test_invalid_manual_isbns[0439139600.0] PASSED
+tests/unit/test_units.py::test_publication_year_derivation[2008.0-2008] PASSED
+tests/unit/test_units.py::test_publication_year_derivation[-720.0--720] PASSED
+tests/unit/test_units.py::test_publication_year_derivation[-1750.0--1750] PASSED
+tests/unit/test_units.py::test_publication_year_derivation[1997-1997] PASSED
+tests/unit/test_units.py::test_publication_year_derivation[ 1984.0 -1984] PASSED
+tests/unit/test_units.py::test_publication_year_derivation[None-None] PASSED
+tests/unit/test_units.py::test_publication_year_derivation[-None] PASSED
+tests/unit/test_units.py::test_publication_year_derivation[   -None] PASSED
+tests/unit/test_units.py::test_publication_year_derivation[abc-None] PASSED
+tests/unit/test_units.py::test_publication_year_derivation[2008.5-None] PASSED
+tests/unit/test_units.py::test_publication_year_derivation[NaN-None] PASSED
+tests/unit/test_units.py::test_publication_year_derivation[99999.0-None] PASSED
+tests/unit/test_units.py::test_disposable_database_names_are_accepted[postgresql://library:pw@db:5432/library_test] PASSED
+tests/unit/test_units.py::test_disposable_database_names_are_accepted[postgresql://library:pw@db:5432/library_reinit_test] PASSED
+tests/unit/test_units.py::test_unsafe_database_names_are_refused[postgresql://library:pw@db:5432/library] PASSED
+tests/unit/test_units.py::test_unsafe_database_names_are_refused[postgresql://library:pw@db:5432/postgres] PASSED
+tests/unit/test_units.py::test_unsafe_database_names_are_refused[postgresql://library:pw@db:5432/library_testing] PASSED
+tests/unit/test_units.py::test_unsafe_database_names_are_refused[postgresql://library:pw@db:5432/_test] PASSED
+tests/unit/test_units.py::test_unsafe_database_names_are_refused[postgresql://library:pw@db:5432/] PASSED
+tests/unit/test_units.py::test_operational_name_refused_even_with_test_suffix PASSED
+tests/unit/test_units.py::test_error_body_shape PASSED
+tests/unit/test_units.py::test_settings_require_database_url PASSED
+tests/unit/test_units.py::test_settings_parse_lists_and_booleans PASSED
+tests/unit/test_units.py::test_seed_plan_follows_rules PASSED
+
+=============================== warnings summary ===============================
+../usr/local/lib/python3.13/site-packages/fastapi/testclient.py:1
+  /usr/local/lib/python3.13/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+==================================== PASSES ====================================
+_____________ test_unexpected_errors_return_500_without_internals ______________
+------------------------------ Captured log call -------------------------------
+ERROR    app.errors:errors.py:95 Unexpected error on GET /api/test-boom
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.13/site-packages/starlette/middleware/errors.py", line 164, in __call__
+    await self.app(scope, receive, _send)
+  File "/usr/local/lib/python3.13/site-packages/fastapi/telemetry/_asgi.py", line 164, in __call__
+    await self.app(scope, receive, send)
+  File "/usr/local/lib/python3.13/site-packages/fastapi/_body_limit.py", line 80, in __call__
+    await self.app(scope, receive, send)
+  File "/usr/local/lib/python3.13/site-packages/starlette/middleware/cors.py", line 91, in __call__
+    await self.simple_response(scope, receive, send, request_headers=headers)
+  File "/usr/local/lib/python3.13/site-packages/starlette/middleware/cors.py", line 149, in simple_response
+    await self.app(scope, receive, send)
+  File "/usr/local/lib/python3.13/site-packages/starlette/middleware/exceptions.py", line 63, in __call__
+    await wrap_app_handling_exceptions(self.app, conn)(scope, receive, send)
+  File "/usr/local/lib/python3.13/site-packages/starlette/_exception_handler.py", line 53, in wrapped_app
+    raise exc
+  File "/usr/local/lib/python3.13/site-packages/starlette/_exception_handler.py", line 42, in wrapped_app
+    await app(scope, receive, sender)
+  File "/usr/local/lib/python3.13/site-packages/fastapi/middleware/asyncexitstack.py", line 18, in __call__
+    await self.app(scope, receive, send)
+  File "/usr/local/lib/python3.13/site-packages/starlette/routing.py", line 683, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "/usr/local/lib/python3.13/site-packages/fastapi/routing.py", line 2930, in app
+    await route.handle(scope, receive, send)
+  File "/usr/local/lib/python3.13/site-packages/fastapi/routing.py", line 1376, in handle
+    await super().handle(scope, receive, send)
+  File "/usr/local/lib/python3.13/site-packages/starlette/routing.py", line 289, in handle
+    await self.app(scope, receive, send)
+  File "/usr/local/lib/python3.13/site-packages/fastapi/routing.py", line 176, in app
+    await wrap_app_handling_exceptions(app, request)(scope, receive, send)
+  File "/usr/local/lib/python3.13/site-packages/starlette/_exception_handler.py", line 53, in wrapped_app
+    raise exc
+  File "/usr/local/lib/python3.13/site-packages/starlette/_exception_handler.py", line 42, in wrapped_app
+    await app(scope, receive, sender)
+  File "/usr/local/lib/python3.13/site-packages/fastapi/routing.py", line 162, in app
+    response = await f(request)
+               ^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/site-packages/fastapi/routing.py", line 763, in app
+    raw_response = await run_endpoint_function(
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<3 lines>...
+    )
+    ^
+  File "/usr/local/lib/python3.13/site-packages/fastapi/routing.py", line 384, in run_endpoint_function
+    return await run_in_threadpool(
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+        _run_sync_endpoint, function=dependant.call, arguments=values
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/usr/local/lib/python3.13/site-packages/starlette/concurrency.py", line 34, in run_in_threadpool
+    return await anyio.to_thread.run_sync(func)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/site-packages/anyio/to_thread.py", line 65, in run_sync
+    return await get_async_backend().run_sync_in_worker_thread(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        func, args, abandon_on_cancel=abandon_on_cancel, limiter=limiter
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/usr/local/lib/python3.13/site-packages/anyio/_backends/_asyncio.py", line 2779, in run_sync_in_worker_thread
+    return await future
+           ^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/site-packages/anyio/_backends/_asyncio.py", line 1124, in run
+    result = context.run(func, *args)
+  File "/usr/local/lib/python3.13/site-packages/fastapi/telemetry/_api.py", line 251, in _run_sync_endpoint
+    return function(**arguments)
+  File "/app/tests/api/test_errors_cors_openapi.py", line 25, in boom
+    raise RuntimeError("secret internal detail")
+RuntimeError: secret internal detail
+___________________ test_database_unavailable_then_recovers ____________________
+------------------------------ Captured log call -------------------------------
+WARNING  psycopg.pool:pool.py:680 error connecting in 'library-api': connection failed: connection to server at "172.18.0.2", port 5432 failed: FATAL:  database "library_recovery_test" does not exist
+WARNING  psycopg.pool:pool.py:680 error connecting in 'library-api': connection failed: connection to server at "172.18.0.2", port 5432 failed: FATAL:  database "library_recovery_test" does not exist
+WARNING  psycopg.pool:pool.py:680 error connecting in 'library-api': connection failed: connection to server at "172.18.0.2", port 5432 failed: FATAL:  database "library_recovery_test" does not exist
+WARNING  psycopg.pool:pool.py:680 error connecting in 'library-api': connection failed: connection to server at "172.18.0.2", port 5432 failed: FATAL:  database "library_recovery_test" does not exist
+WARNING  psycopg.pool:pool.py:680 error connecting in 'library-api': connection failed: connection to server at "172.18.0.2", port 5432 failed: FATAL:  database "library_recovery_test" does not exist
+WARNING  psycopg.pool:pool.py:680 error connecting in 'library-api': connection failed: connection to server at "172.18.0.2", port 5432 failed: FATAL:  database "library_recovery_test" does not exist
+WARNING  app.errors:errors.py:89 Database unavailable on GET /api/books: couldn't get a connection after 3.00 sec
+WARNING  psycopg.pool:pool.py:680 error connecting in 'library-api': connection failed: connection to server at "172.18.0.2", port 5432 failed: FATAL:  database "library_recovery_test" does not exist
+WARNING  psycopg.pool:pool.py:680 error connecting in 'library-api': connection failed: connection to server at "172.18.0.2", port 5432 failed: FATAL:  database "library_recovery_test" does not exist
+WARNING  app.errors:errors.py:89 Database unavailable on GET /api/dashboard: couldn't get a connection after 3.00 sec
+WARNING  app.errors:errors.py:89 Database unavailable on GET /api/loans: couldn't get a connection after 3.00 sec
+WARNING  app.errors:errors.py:89 Database unavailable on POST /api/members: couldn't get a connection after 3.00 sec
+__________________ test_health_503_when_database_unreachable ___________________
+------------------------------ Captured log call -------------------------------
+WARNING  psycopg.pool:pool.py:680 error connecting in 'library-api': connection failed: connection to server at "172.18.0.2", port 5432 failed: FATAL:  database "library_missing_test" does not exist
+WARNING  psycopg.pool:pool.py:680 error connecting in 'library-api': connection failed: connection to server at "172.18.0.2", port 5432 failed: FATAL:  database "library_missing_test" does not exist
+WARNING  psycopg.pool:pool.py:680 error connecting in 'library-api': connection failed: connection to server at "172.18.0.2", port 5432 failed: FATAL:  database "library_missing_test" does not exist
+WARNING  psycopg.pool:pool.py:680 error connecting in 'library-api': connection failed: connection to server at "172.18.0.2", port 5432 failed: FATAL:  database "library_missing_test" does not exist
+WARNING  psycopg.pool:pool.py:680 error connecting in 'library-api': connection failed: connection to server at "172.18.0.2", port 5432 failed: FATAL:  database "library_missing_test" does not exist
+WARNING  psycopg.pool:pool.py:680 error connecting in 'library-api': connection failed: connection to server at "172.18.0.2", port 5432 failed: FATAL:  database "library_missing_test" does not exist
+=========================== short test summary info ============================
+PASSED tests/api/test_books_api.py::test_default_list_is_paginated_and_sorted_by_title
+PASSED tests/api/test_books_api.py::test_paging_is_deterministic_and_pages_do_not_overlap
+PASSED tests/api/test_books_api.py::test_page_beyond_the_end_is_empty_but_keeps_totals
+PASSED tests/api/test_books_api.py::test_year_sort_puts_bce_first_and_unknown_years_last
+PASSED tests/api/test_books_api.py::test_sort_by_book_id_desc
+PASSED tests/api/test_books_api.py::test_invalid_list_parameters_are_rejected
+PASSED tests/api/test_books_api.py::test_search_requires_every_word_and_ignores_case
+PASSED tests/api/test_books_api.py::test_search_words_can_match_different_fields
+PASSED tests/api/test_books_api.py::test_search_isbn_with_hyphens_or_spaces
+PASSED tests/api/test_books_api.py::test_search_by_year_word_and_year_filter
+PASSED tests/api/test_books_api.py::test_search_treats_like_wildcards_literally
+PASSED tests/api/test_books_api.py::test_search_with_no_matches
+PASSED tests/api/test_books_api.py::test_availability_filter_matches_independent_count
+PASSED tests/api/test_books_api.py::test_imported_book_detail_keeps_raw_fields
+PASSED tests/api/test_books_api.py::test_bce_and_unknown_years
+PASSED tests/api/test_books_api.py::test_missing_and_invalid_book_ids
+PASSED tests/api/test_books_api.py::test_create_manual_book_with_one_copy
+PASSED tests/api/test_books_api.py::test_create_with_979_isbn13_has_no_isbn10
+PASSED tests/api/test_books_api.py::test_create_without_isbn_or_year
+PASSED tests/api/test_books_api.py::test_create_rejects_invalid_isbns
+PASSED tests/api/test_books_api.py::test_create_rejects_invalid_years
+PASSED tests/api/test_books_api.py::test_create_rejects_missing_blank_extra_and_mistyped_fields
+PASSED tests/api/test_books_api.py::test_duplicate_isbns_are_refused
+PASSED tests/api/test_books_api.py::test_imported_books_cannot_be_edited_or_deleted
+PASSED tests/api/test_books_api.py::test_manual_book_edits_before_any_loan
+PASSED tests/api/test_books_api.py::test_edit_requests_are_validated
+PASSED tests/api/test_books_api.py::test_lent_manual_book_keeps_its_identity_and_history
+PASSED tests/api/test_books_api.py::test_delete_manual_book_never_lent
+PASSED tests/api/test_books_api.py::test_dates_in_responses_are_iso
+PASSED tests/api/test_concurrency.py::test_twenty_members_race_for_one_copy
+PASSED tests/api/test_concurrency.py::test_one_member_races_for_twelve_books
+PASSED tests/api/test_concurrency.py::test_locked_copy_is_skipped_not_double_assigned
+PASSED tests/api/test_concurrency.py::test_member_lock_serializes_checkouts_for_the_limit
+PASSED tests/api/test_dashboard_api.py::test_dashboard_matches_independent_sql
+PASSED tests/api/test_dashboard_api.py::test_dashboard_agrees_with_the_list_endpoints
+PASSED tests/api/test_dashboard_api.py::test_dashboard_follows_checkout_and_return
+PASSED tests/api/test_dashboard_api.py::test_dashboard_follows_the_date
+PASSED tests/api/test_dashboard_api.py::test_ingestion_runs_endpoint
+PASSED tests/api/test_errors_cors_openapi.py::test_error_format_for_every_kind_of_error
+PASSED tests/api/test_errors_cors_openapi.py::test_unexpected_errors_return_500_without_internals
+PASSED tests/api/test_errors_cors_openapi.py::test_database_unavailable_then_recovers
+PASSED tests/api/test_errors_cors_openapi.py::test_cors_preflight_for_a_write_from_the_frontend
+PASSED tests/api/test_errors_cors_openapi.py::test_cors_rejects_other_origins
+PASSED tests/api/test_errors_cors_openapi.py::test_openapi_describes_every_endpoint_and_error
+PASSED tests/api/test_errors_cors_openapi.py::test_openapi_request_schemas_match_the_rules
+PASSED tests/api/test_loans_api.py::test_list_with_complete_counts
+PASSED tests/api/test_loans_api.py::test_each_status_filter_agrees_with_its_count
+PASSED tests/api/test_loans_api.py::test_counts_ignore_status_and_page_but_follow_search
+PASSED tests/api/test_loans_api.py::test_member_and_book_filters
+PASSED tests/api/test_loans_api.py::test_status_boundaries_on_the_seed_date
+PASSED tests/api/test_loans_api.py::test_statuses_move_with_the_date
+PASSED tests/api/test_loans_api.py::test_checkout_sets_server_dates_and_updates_inventory
+PASSED tests/api/test_loans_api.py::test_client_cannot_choose_dates
+PASSED tests/api/test_loans_api.py::test_checkout_validation
+PASSED tests/api/test_loans_api.py::test_suspended_member_cannot_borrow
+PASSED tests/api/test_loans_api.py::test_five_loan_limit_counts_overdue_loans
+PASSED tests/api/test_loans_api.py::test_no_available_copy
+PASSED tests/api/test_loans_api.py::test_cannot_borrow_two_copies_of_one_book
+PASSED tests/api/test_loans_api.py::test_return_then_duplicate_return
+PASSED tests/api/test_loans_api.py::test_suspended_member_can_return
+PASSED tests/api/test_loans_api.py::test_returned_copy_can_be_borrowed_again
+PASSED tests/api/test_members_api.py::test_list_sorted_by_last_name_with_loan_counts
+PASSED tests/api/test_members_api.py::test_search_filter_sort_and_paging
+PASSED tests/api/test_members_api.py::test_detail_and_deletable
+PASSED tests/api/test_members_api.py::test_register_member
+PASSED tests/api/test_members_api.py::test_email_must_be_unique_ignoring_case
+PASSED tests/api/test_members_api.py::test_registration_validation
+PASSED tests/api/test_members_api.py::test_edit_member
+PASSED tests/api/test_members_api.py::test_remove_member
+PASSED tests/integration/test_api_foundation.py::test_health_ok
+PASSED tests/integration/test_api_foundation.py::test_health_503_when_database_unreachable
+PASSED tests/integration/test_api_foundation.py::test_health_503_when_database_not_initialized
+PASSED tests/integration/test_api_foundation.py::test_openapi_and_docs_served
+PASSED tests/integration/test_api_foundation.py::test_unknown_route_uses_error_format
+PASSED tests/integration/test_api_foundation.py::test_cors_allows_the_frontend_origin
+PASSED tests/integration/test_api_foundation.py::test_cors_ignores_other_origins
+PASSED tests/integration/test_constraints.py::test_database_rejects[second open loan on the same copy]
+PASSED tests/integration/test_constraints.py::test_database_rejects[due date not after checkout]
+PASSED tests/integration/test_constraints.py::test_database_rejects[return before checkout]
+PASSED tests/integration/test_constraints.py::test_database_rejects[loan for a copy that does not exist]
+PASSED tests/integration/test_constraints.py::test_database_rejects[duplicate email (same case)]
+PASSED tests/integration/test_constraints.py::test_database_rejects[email not stored lowercased]
+PASSED tests/integration/test_constraints.py::test_database_rejects[malformed email]
+PASSED tests/integration/test_constraints.py::test_database_rejects[unknown member status]
+PASSED tests/integration/test_constraints.py::test_database_rejects[untrimmed member name]
+PASSED tests/integration/test_constraints.py::test_database_rejects[delete a member with loan history]
+PASSED tests/integration/test_constraints.py::test_database_rejects[delete a book whose copy has loan history (cascade blocked)]
+PASSED tests/integration/test_constraints.py::test_database_rejects[blank title]
+PASSED tests/integration/test_constraints.py::test_database_rejects[missing authors]
+PASSED tests/integration/test_constraints.py::test_database_rejects[unknown book source]
+PASSED tests/integration/test_constraints.py::test_database_rejects[ISMN 9790 value as a cleaned ISBN-13]
+PASSED tests/integration/test_constraints.py::test_database_rejects[malformed cleaned ISBN-10]
+PASSED tests/integration/test_constraints.py::test_database_rejects[cleaned ISBN-13 already owned by another book]
+PASSED tests/integration/test_constraints.py::test_database_rejects[goodreads id already owned by another book]
+PASSED tests/integration/test_constraints.py::test_database_rejects[publication year out of range]
+PASSED tests/integration/test_constraints.py::test_database_rejects[ingestion outcomes that do not add up (R32)]
+PASSED tests/integration/test_constraints.py::test_returned_copy_can_be_lent_again
+PASSED tests/integration/test_constraints.py::test_book_without_loan_history_can_be_deleted_with_its_copies
+PASSED tests/integration/test_constraints.py::test_rollbacks_left_shared_data_unchanged
+PASSED tests/integration/test_idempotency.py::test_reinitialization_creates_no_duplicates
+PASSED tests/integration/test_idempotency.py::test_application_changes_survive_reinitialization
+PASSED tests/integration/test_idempotency.py::test_module4_engine_repeat_delivery_is_skipped
+PASSED tests/integration/test_initialization.py::test_init_summary
+PASSED tests/integration/test_initialization.py::test_exactly_10000_imported_books
+PASSED tests/integration/test_initialization.py::test_batch2_is_not_loaded
+PASSED tests/integration/test_initialization.py::test_one_synthetic_copy_per_imported_book
+PASSED tests/integration/test_initialization.py::test_ingestion_run_recorded_with_counts
+PASSED tests/integration/test_initialization.py::test_log_entry_preserves_warnings_and_review_records
+PASSED tests/integration/test_initialization.py::test_export_reproduces_module4_log_format
+PASSED tests/integration/test_initialization.py::test_markers_recorded
+PASSED tests/integration/test_initialization.py::test_seed_covers_approved_scenarios
+PASSED tests/integration/test_reconciliation.py::test_every_field_reconciles
+PASSED tests/integration/test_reconciliation.py::test_special_values_preserved
+PASSED tests/integration/test_reconciliation.py::test_staging_columns_are_module4_columns
+PASSED tests/regression/test_module4_provenance.py::test_every_copied_file_matches_its_recorded_sha256
+PASSED tests/regression/test_module4_provenance.py::test_no_unrecorded_files_in_module4
+PASSED tests/regression/test_module4_provenance.py::test_books_csv_is_the_original_dataset
+PASSED tests/unit/test_query_and_isbn.py::test_like_pattern_escapes_wildcards_and_backslashes
+PASSED tests/unit/test_query_and_isbn.py::test_isbn_candidate[0-439-02348-3-0439023483]
+PASSED tests/unit/test_query_and_isbn.py::test_isbn_candidate[978 0 439 02348 1-9780439023481]
+PASSED tests/unit/test_query_and_isbn.py::test_isbn_candidate[031200009x-031200009X]
+PASSED tests/unit/test_query_and_isbn.py::test_isbn_candidate[hunger-None]
+PASSED tests/unit/test_query_and_isbn.py::test_isbn_candidate[12345-None]
+PASSED tests/unit/test_query_and_isbn.py::test_isbn_candidate[-None]
+PASSED tests/unit/test_query_and_isbn.py::test_isbn_candidate[None-None]
+PASSED tests/unit/test_query_and_isbn.py::test_word_conditions_bind_every_value
+PASSED tests/unit/test_query_and_isbn.py::test_page_envelope
+PASSED tests/unit/test_query_and_isbn.py::test_valid_manual_isbns[0306406152-expected0]
+PASSED tests/unit/test_query_and_isbn.py::test_valid_manual_isbns[0-306-40615-2-expected1]
+PASSED tests/unit/test_query_and_isbn.py::test_valid_manual_isbns[978-0-306-40615-7-expected2]
+PASSED tests/unit/test_query_and_isbn.py::test_valid_manual_isbns[031200009x-expected3]
+PASSED tests/unit/test_query_and_isbn.py::test_invalid_manual_isbns[0306406153]
+PASSED tests/unit/test_query_and_isbn.py::test_invalid_manual_isbns[9780306406158]
+PASSED tests/unit/test_query_and_isbn.py::test_invalid_manual_isbns[9790439139601]
+PASSED tests/unit/test_query_and_isbn.py::test_invalid_manual_isbns[306406152]
+PASSED tests/unit/test_query_and_isbn.py::test_invalid_manual_isbns[03064061520]
+PASSED tests/unit/test_query_and_isbn.py::test_invalid_manual_isbns[9.78043902348e+12]
+PASSED tests/unit/test_query_and_isbn.py::test_invalid_manual_isbns[0439139600.0]
+PASSED tests/unit/test_units.py::test_publication_year_derivation[2008.0-2008]
+PASSED tests/unit/test_units.py::test_publication_year_derivation[-720.0--720]
+PASSED tests/unit/test_units.py::test_publication_year_derivation[-1750.0--1750]
+PASSED tests/unit/test_units.py::test_publication_year_derivation[1997-1997]
+PASSED tests/unit/test_units.py::test_publication_year_derivation[ 1984.0 -1984]
+PASSED tests/unit/test_units.py::test_publication_year_derivation[None-None]
+PASSED tests/unit/test_units.py::test_publication_year_derivation[-None]
+PASSED tests/unit/test_units.py::test_publication_year_derivation[   -None]
+PASSED tests/unit/test_units.py::test_publication_year_derivation[abc-None]
+PASSED tests/unit/test_units.py::test_publication_year_derivation[2008.5-None]
+PASSED tests/unit/test_units.py::test_publication_year_derivation[NaN-None]
+PASSED tests/unit/test_units.py::test_publication_year_derivation[99999.0-None]
+PASSED tests/unit/test_units.py::test_disposable_database_names_are_accepted[postgresql://library:pw@db:5432/library_test]
+PASSED tests/unit/test_units.py::test_disposable_database_names_are_accepted[postgresql://library:pw@db:5432/library_reinit_test]
+PASSED tests/unit/test_units.py::test_unsafe_database_names_are_refused[postgresql://library:pw@db:5432/library]
+PASSED tests/unit/test_units.py::test_unsafe_database_names_are_refused[postgresql://library:pw@db:5432/postgres]
+PASSED tests/unit/test_units.py::test_unsafe_database_names_are_refused[postgresql://library:pw@db:5432/library_testing]
+PASSED tests/unit/test_units.py::test_unsafe_database_names_are_refused[postgresql://library:pw@db:5432/_test]
+PASSED tests/unit/test_units.py::test_unsafe_database_names_are_refused[postgresql://library:pw@db:5432/]
+PASSED tests/unit/test_units.py::test_operational_name_refused_even_with_test_suffix
+PASSED tests/unit/test_units.py::test_error_body_shape
+PASSED tests/unit/test_units.py::test_settings_require_database_url
+PASSED tests/unit/test_units.py::test_settings_parse_lists_and_booleans
+PASSED tests/unit/test_units.py::test_seed_plan_follows_rules
+======================= 162 passed, 1 warning in 27.59s ========================

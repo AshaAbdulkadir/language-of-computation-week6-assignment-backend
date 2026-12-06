@@ -1,0 +1,19 @@
+{
+  "report": {
+    "status": "ingestion-log.json: 1 run, newest first.",
+    "runsText": "Run 1 of 1: 2026-12-06 01:39:40 -0600 CST\nCompleted\nFile\nbooks.csv\nPath\n/app/module4/books.csv\nSHA-256\n4d21d0e0433128657c752e3a3d0405ac0ec11675d6c70c64cb0abf4ab1acb76a\n10,000\nRead\n10,000\nLoaded\n0\nUpdated\n0\nSkipped\nalready exist 0, duplicates in file 0\n0\nRejected\n763\nWarnings\nRows not loaded (skipped and rejected) (0)\nWarnings on loaded and updated rows (741)\nCounts by issue (14)\nChanges to existing books (0)\nRepairs (15,849)",
+    "mentions10000": true,
+    "mentions763": true
+  },
+  "allowedOrigin": {
+    "get": "200 10001",
+    "post": "201 {\"member_id\":29,\"first_name\":\"Browser\",\"last_name\":\"Check\",\"full_name\":\"Browser Check\",\"email\":\"browser.check.5173@examp",
+    "origin": "http://localhost:5173"
+  },
+  "disallowedOrigin": {
+    "get": "BLOCKED: Failed to fetch",
+    "post": "BLOCKED: Failed to fetch",
+    "origin": "http://localhost:5199"
+  },
+  "chromeVersion": "Chrome/153.0.8010.53"
+}
