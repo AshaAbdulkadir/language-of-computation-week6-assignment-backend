@@ -1,0 +1,52 @@
+# Module 6 library backend: FastAPI (api) and PostgreSQL 17 (db).
+#
+# Start:     docker compose up --build
+# Stop:      docker compose down        (keeps all data in the named volume)
+# DANGER:    docker compose down -v     (deletes the database volume and all data)
+
+# A fixed project name keeps container and volume names the same whatever the
+# folder is called.
+name: week6-library
+
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-library}
+      POSTGRES_USER: ${POSTGRES_USER:-library}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-library_local_dev}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    # No "ports" entry: PostgreSQL is reachable only by the api service on the
+    # private Compose network. To inspect it: docker compose exec db psql -U library
+
+  api:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-library}:${POSTGRES_PASSWORD:-library_local_dev}@db:5432/${POSTGRES_DB:-library}
+      # Disposable database used only by the automated tests.
+      TEST_DATABASE_URL: postgresql://${POSTGRES_USER:-library}:${POSTGRES_PASSWORD:-library_local_dev}@db:5432/library_test
+      CORS_ORIGINS: http://localhost:5173,http://127.0.0.1:5173,http://localhost:4173,http://127.0.0.1:4173
+      APP_TIMEZONE: ${APP_TIMEZONE:-America/Chicago}
+      TZ: ${APP_TIMEZONE:-America/Chicago}
+      SEED_DEMO_DATA: ${SEED_DEMO_DATA:-true}
+    # Published only on this computer's loopback address, never the network.
+    ports:
+      - "127.0.0.1:${API_PORT:-8000}:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 120s
+
+volumes:
+  pgdata:
