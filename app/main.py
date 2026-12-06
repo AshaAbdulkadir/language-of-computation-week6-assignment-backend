@@ -14,7 +14,8 @@ from app.config import load_settings
 from app.db import create_pool
 from app.errors import install_error_handlers
 from app.init_db import initialize
-from app.routers import health
+from app import clock
+from app.routers import books, dashboard, health, loans, members
 
 DESCRIPTION = (
     "Library API for MSAI-5523 Module 6: books, members, and loans, built on the "
@@ -35,9 +36,11 @@ def create_app(settings=None):
         finally:
             pool.close()
 
-    app = FastAPI(title="Library API", version="0.1.0", description=DESCRIPTION, lifespan=lifespan)
+    app = FastAPI(title="Library API", version="1.0.0", description=DESCRIPTION, lifespan=lifespan)
     app.state.settings = settings
     app.state.pool = pool
+    # Today's date in APP_TIMEZONE; tests replace this to freeze the date.
+    app.state.today = lambda: clock.today(settings.app_timezone)
 
     app.add_middleware(
         CORSMiddleware,
@@ -47,7 +50,8 @@ def create_app(settings=None):
         allow_headers=["Content-Type"],
     )
     install_error_handlers(app)
-    app.include_router(health.router)
+    for router in (health.router, dashboard.router, books.router, members.router, loans.router):
+        app.include_router(router)
     return app
 
 
