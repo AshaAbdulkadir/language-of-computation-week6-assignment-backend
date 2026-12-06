@@ -66,8 +66,32 @@
 | 6 | Step 3: ran `pytest -c module4/pytest.ini` from `/app`. The Module 4 `testpaths = tests` was resolved against the working directory, so 131 tests (both suites) ran together. The comparison script then matched no lines because of the different path prefix. | A first T01 result that was not a valid regression run | Reran from `module4/` as its README specifies: 59 collected, identical to the baseline. Only the second run is recorded as T01. |
 | 7 | Step 3: a timing helper reused the variable holding the start time | Printed "5 s" for a full `down` and `up` | Recorded the correct figure (about 12 s; the API was healthy 5 s after `up -d` returned) |
 
-**Decisions and open items for Asha**
+**Open items at the end of Step 3**
 
-- **Commit identity.** The global Git configuration on this computer commits as `Asha Abdulkadir <169194853+aabdulkadir2024@users.noreply.github.com>`. Weeks 3 and 4 were committed the same way. GitHub therefore credits these commits to the `aabdulkadir2024` account, not `AshaAbdulkadir`, even though `AshaAbdulkadir` owns the repository. The configuration was left unchanged; whether to set a repository-specific email is Asha's decision.
-- The foundation branch is not merged. It waits for review (D1).
+- **Commit identity.** The global Git configuration on this computer commits as `Asha Abdulkadir <169194853+aabdulkadir2024@users.noreply.github.com>`. Weeks 3 and 4 were committed the same way. GitHub therefore credits these commits to the `aabdulkadir2024` account, not `AshaAbdulkadir`, even though `AshaAbdulkadir` owns the repository. (Resolved in Step 3B.)
+- The foundation branch waited for review (D1).
+
+## 2026-12-06: Foundation review and merge (Step 3B)
+
+**Commit identity.** Three separate things are involved:
+- **Repository ownership:** which GitHub account the repository belongs to (`AshaAbdulkadir`).
+- **Authentication:** which account the `gh` and `git push` credentials log in as (`AshaAbdulkadir`).
+- **Commit attribution:** the name and email written inside each commit. GitHub links a commit to whichever account owns that email.
+
+Ownership and authentication were already `AshaAbdulkadir`, but commits carried the email of the other account. In Step 3B:
+- **This repository only** now uses `Asha Abdulkadir <108083155+AshaAbdulkadir@users.noreply.github.com>`. That is GitHub's ID-based noreply address for `AshaAbdulkadir` (account ID 108083155), set with `git config --local`.
+- The global configuration and the earlier course repositories were not changed.
+- The six foundation commits (`f4e6ac1` to `aa63559`) keep their original attribution. They were not rewritten or force-pushed.
+- The account's list of verified emails could not be read: the GitHub CLI token lacks the `user` scope, and the scope was not widened. Attribution was instead confirmed on GitHub after the first commit made with the new identity.
+
+**Review of pull request #1.**
+- **Files:** 56, all foundation files. No `.env`, database files, caches, or unrelated coursework.
+- **Credential and personal-data scan of every added line:** no tokens or keys. The only email addresses are fictional `example.edu` ones and noreply addresses.
+- **One accepted item:** the unchanged `module4/test-results.txt` contains a local macOS path that shows the username. It is kept because the identical file is already public in the Module 4 repository, and editing it would break its recorded SHA-256.
+- **Dataset and authorship:** the dataset license (CC BY-SA 4.0) and authorship are documented in the README and `module4/PROVENANCE.md`.
+- **Corrections:** the README status table was updated for the merge, and this log's open items were closed. These changes are documentation only, so the test suites were not rerun.
+
+**Merge.** Approved by Asha. Pull request #1 is merged into `main` with a merge commit; the merge commit is in the Git history. The `feature/foundation` branch is kept.
+
+**Open items**
 - Not yet done: the books, members, loans, and dashboard endpoints; the collaborator invitation; the handoff to George.

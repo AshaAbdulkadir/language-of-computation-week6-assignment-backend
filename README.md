@@ -11,8 +11,8 @@ A library application for managing books, members, and loans, built on the origi
 
 | Part | State |
 |---|---|
-| Docker setup, PostgreSQL schema, automatic data loading, health check | Done (branch `feature/foundation`) |
-| Books, Members, Loans, and Dashboard endpoints | Not built yet |
+| Docker setup, PostgreSQL schema, automatic data loading, health check | Done (merged into `main` through pull request #1) |
+| Books, Members, Loans, and Dashboard endpoints | **Not built yet.** Planned for the next stage. |
 
 The only endpoint today is `GET /api/health`. The OpenAPI specification at `http://localhost:8000/openapi.json` always describes exactly what exists.
 
