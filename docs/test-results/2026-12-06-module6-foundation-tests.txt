@@ -1,0 +1,170 @@
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-8.4.2, pluggy-1.6.0 -- /usr/local/bin/python
+rootdir: /app
+configfile: pytest.ini
+testpaths: tests
+plugins: anyio-4.16.0
+collecting ... collected 72 items
+
+tests/integration/test_api_foundation.py::test_health_ok PASSED          [  1%]
+tests/integration/test_api_foundation.py::test_health_503_when_database_unreachable PASSED [  2%]
+tests/integration/test_api_foundation.py::test_health_503_when_database_not_initialized PASSED [  4%]
+tests/integration/test_api_foundation.py::test_openapi_and_docs_served PASSED [  5%]
+tests/integration/test_api_foundation.py::test_unknown_route_uses_error_format PASSED [  6%]
+tests/integration/test_api_foundation.py::test_cors_allows_the_frontend_origin PASSED [  8%]
+tests/integration/test_api_foundation.py::test_cors_ignores_other_origins PASSED [  9%]
+tests/integration/test_constraints.py::test_database_rejects[second open loan on the same copy] PASSED [ 11%]
+tests/integration/test_constraints.py::test_database_rejects[due date not after checkout] PASSED [ 12%]
+tests/integration/test_constraints.py::test_database_rejects[return before checkout] PASSED [ 13%]
+tests/integration/test_constraints.py::test_database_rejects[loan for a copy that does not exist] PASSED [ 15%]
+tests/integration/test_constraints.py::test_database_rejects[duplicate email (same case)] PASSED [ 16%]
+tests/integration/test_constraints.py::test_database_rejects[email not stored lowercased] PASSED [ 18%]
+tests/integration/test_constraints.py::test_database_rejects[malformed email] PASSED [ 19%]
+tests/integration/test_constraints.py::test_database_rejects[unknown member status] PASSED [ 20%]
+tests/integration/test_constraints.py::test_database_rejects[untrimmed member name] PASSED [ 22%]
+tests/integration/test_constraints.py::test_database_rejects[delete a member with loan history] PASSED [ 23%]
+tests/integration/test_constraints.py::test_database_rejects[delete a book whose copy has loan history (cascade blocked)] PASSED [ 25%]
+tests/integration/test_constraints.py::test_database_rejects[blank title] PASSED [ 26%]
+tests/integration/test_constraints.py::test_database_rejects[missing authors] PASSED [ 27%]
+tests/integration/test_constraints.py::test_database_rejects[unknown book source] PASSED [ 29%]
+tests/integration/test_constraints.py::test_database_rejects[ISMN 9790 value as a cleaned ISBN-13] PASSED [ 30%]
+tests/integration/test_constraints.py::test_database_rejects[malformed cleaned ISBN-10] PASSED [ 31%]
+tests/integration/test_constraints.py::test_database_rejects[cleaned ISBN-13 already owned by another book] PASSED [ 33%]
+tests/integration/test_constraints.py::test_database_rejects[goodreads id already owned by another book] PASSED [ 34%]
+tests/integration/test_constraints.py::test_database_rejects[publication year out of range] PASSED [ 36%]
+tests/integration/test_constraints.py::test_database_rejects[ingestion outcomes that do not add up (R32)] PASSED [ 37%]
+tests/integration/test_constraints.py::test_returned_copy_can_be_lent_again PASSED [ 38%]
+tests/integration/test_constraints.py::test_book_without_loan_history_can_be_deleted_with_its_copies PASSED [ 40%]
+tests/integration/test_constraints.py::test_rollbacks_left_shared_data_unchanged PASSED [ 41%]
+tests/integration/test_idempotency.py::test_reinitialization_creates_no_duplicates PASSED [ 43%]
+tests/integration/test_idempotency.py::test_application_changes_survive_reinitialization PASSED [ 44%]
+tests/integration/test_idempotency.py::test_module4_engine_repeat_delivery_is_skipped PASSED [ 45%]
+tests/integration/test_initialization.py::test_init_summary PASSED       [ 47%]
+tests/integration/test_initialization.py::test_exactly_10000_imported_books PASSED [ 48%]
+tests/integration/test_initialization.py::test_batch2_is_not_loaded PASSED [ 50%]
+tests/integration/test_initialization.py::test_one_synthetic_copy_per_imported_book PASSED [ 51%]
+tests/integration/test_initialization.py::test_ingestion_run_recorded_with_counts PASSED [ 52%]
+tests/integration/test_initialization.py::test_log_entry_preserves_warnings_and_review_records PASSED [ 54%]
+tests/integration/test_initialization.py::test_export_reproduces_module4_log_format PASSED [ 55%]
+tests/integration/test_initialization.py::test_markers_recorded PASSED   [ 56%]
+tests/integration/test_initialization.py::test_seed_covers_approved_scenarios PASSED [ 58%]
+tests/integration/test_reconciliation.py::test_every_field_reconciles PASSED [ 59%]
+tests/integration/test_reconciliation.py::test_special_values_preserved PASSED [ 61%]
+tests/integration/test_reconciliation.py::test_staging_columns_are_module4_columns PASSED [ 62%]
+tests/regression/test_module4_provenance.py::test_every_copied_file_matches_its_recorded_sha256 PASSED [ 63%]
+tests/regression/test_module4_provenance.py::test_no_unrecorded_files_in_module4 PASSED [ 65%]
+tests/regression/test_module4_provenance.py::test_books_csv_is_the_original_dataset PASSED [ 66%]
+tests/unit/test_units.py::test_publication_year_derivation[2008.0-2008] PASSED [ 68%]
+tests/unit/test_units.py::test_publication_year_derivation[-720.0--720] PASSED [ 69%]
+tests/unit/test_units.py::test_publication_year_derivation[-1750.0--1750] PASSED [ 70%]
+tests/unit/test_units.py::test_publication_year_derivation[1997-1997] PASSED [ 72%]
+tests/unit/test_units.py::test_publication_year_derivation[ 1984.0 -1984] PASSED [ 73%]
+tests/unit/test_units.py::test_publication_year_derivation[None-None] PASSED [ 75%]
+tests/unit/test_units.py::test_publication_year_derivation[-None] PASSED [ 76%]
+tests/unit/test_units.py::test_publication_year_derivation[   -None] PASSED [ 77%]
+tests/unit/test_units.py::test_publication_year_derivation[abc-None] PASSED [ 79%]
+tests/unit/test_units.py::test_publication_year_derivation[2008.5-None] PASSED [ 80%]
+tests/unit/test_units.py::test_publication_year_derivation[NaN-None] PASSED [ 81%]
+tests/unit/test_units.py::test_publication_year_derivation[99999.0-None] PASSED [ 83%]
+tests/unit/test_units.py::test_disposable_database_names_are_accepted[postgresql://library:pw@db:5432/library_test] PASSED [ 84%]
+tests/unit/test_units.py::test_disposable_database_names_are_accepted[postgresql://library:pw@db:5432/library_reinit_test] PASSED [ 86%]
+tests/unit/test_units.py::test_unsafe_database_names_are_refused[postgresql://library:pw@db:5432/library] PASSED [ 87%]
+tests/unit/test_units.py::test_unsafe_database_names_are_refused[postgresql://library:pw@db:5432/postgres] PASSED [ 88%]
+tests/unit/test_units.py::test_unsafe_database_names_are_refused[postgresql://library:pw@db:5432/library_testing] PASSED [ 90%]
+tests/unit/test_units.py::test_unsafe_database_names_are_refused[postgresql://library:pw@db:5432/_test] PASSED [ 91%]
+tests/unit/test_units.py::test_unsafe_database_names_are_refused[postgresql://library:pw@db:5432/] PASSED [ 93%]
+tests/unit/test_units.py::test_operational_name_refused_even_with_test_suffix PASSED [ 94%]
+tests/unit/test_units.py::test_error_body_shape PASSED                   [ 95%]
+tests/unit/test_units.py::test_settings_require_database_url PASSED      [ 97%]
+tests/unit/test_units.py::test_settings_parse_lists_and_booleans PASSED  [ 98%]
+tests/unit/test_units.py::test_seed_plan_follows_rules PASSED            [100%]
+
+=============================== warnings summary ===============================
+../usr/local/lib/python3.13/site-packages/fastapi/testclient.py:1
+  /usr/local/lib/python3.13/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+==================================== PASSES ====================================
+__________________ test_health_503_when_database_unreachable ___________________
+------------------------------ Captured log call -------------------------------
+WARNING  psycopg.pool:pool.py:680 error connecting in 'library-api': connection failed: connection to server at "172.18.0.2", port 5432 failed: FATAL:  database "library_missing_test" does not exist
+WARNING  psycopg.pool:pool.py:680 error connecting in 'library-api': connection failed: connection to server at "172.18.0.2", port 5432 failed: FATAL:  database "library_missing_test" does not exist
+WARNING  psycopg.pool:pool.py:680 error connecting in 'library-api': connection failed: connection to server at "172.18.0.2", port 5432 failed: FATAL:  database "library_missing_test" does not exist
+WARNING  psycopg.pool:pool.py:680 error connecting in 'library-api': connection failed: connection to server at "172.18.0.2", port 5432 failed: FATAL:  database "library_missing_test" does not exist
+WARNING  psycopg.pool:pool.py:680 error connecting in 'library-api': connection failed: connection to server at "172.18.0.2", port 5432 failed: FATAL:  database "library_missing_test" does not exist
+---------------------- generated xml file: /tmp/junit.xml ----------------------
+=========================== short test summary info ============================
+PASSED tests/integration/test_api_foundation.py::test_health_ok
+PASSED tests/integration/test_api_foundation.py::test_health_503_when_database_unreachable
+PASSED tests/integration/test_api_foundation.py::test_health_503_when_database_not_initialized
+PASSED tests/integration/test_api_foundation.py::test_openapi_and_docs_served
+PASSED tests/integration/test_api_foundation.py::test_unknown_route_uses_error_format
+PASSED tests/integration/test_api_foundation.py::test_cors_allows_the_frontend_origin
+PASSED tests/integration/test_api_foundation.py::test_cors_ignores_other_origins
+PASSED tests/integration/test_constraints.py::test_database_rejects[second open loan on the same copy]
+PASSED tests/integration/test_constraints.py::test_database_rejects[due date not after checkout]
+PASSED tests/integration/test_constraints.py::test_database_rejects[return before checkout]
+PASSED tests/integration/test_constraints.py::test_database_rejects[loan for a copy that does not exist]
+PASSED tests/integration/test_constraints.py::test_database_rejects[duplicate email (same case)]
+PASSED tests/integration/test_constraints.py::test_database_rejects[email not stored lowercased]
+PASSED tests/integration/test_constraints.py::test_database_rejects[malformed email]
+PASSED tests/integration/test_constraints.py::test_database_rejects[unknown member status]
+PASSED tests/integration/test_constraints.py::test_database_rejects[untrimmed member name]
+PASSED tests/integration/test_constraints.py::test_database_rejects[delete a member with loan history]
+PASSED tests/integration/test_constraints.py::test_database_rejects[delete a book whose copy has loan history (cascade blocked)]
+PASSED tests/integration/test_constraints.py::test_database_rejects[blank title]
+PASSED tests/integration/test_constraints.py::test_database_rejects[missing authors]
+PASSED tests/integration/test_constraints.py::test_database_rejects[unknown book source]
+PASSED tests/integration/test_constraints.py::test_database_rejects[ISMN 9790 value as a cleaned ISBN-13]
+PASSED tests/integration/test_constraints.py::test_database_rejects[malformed cleaned ISBN-10]
+PASSED tests/integration/test_constraints.py::test_database_rejects[cleaned ISBN-13 already owned by another book]
+PASSED tests/integration/test_constraints.py::test_database_rejects[goodreads id already owned by another book]
+PASSED tests/integration/test_constraints.py::test_database_rejects[publication year out of range]
+PASSED tests/integration/test_constraints.py::test_database_rejects[ingestion outcomes that do not add up (R32)]
+PASSED tests/integration/test_constraints.py::test_returned_copy_can_be_lent_again
+PASSED tests/integration/test_constraints.py::test_book_without_loan_history_can_be_deleted_with_its_copies
+PASSED tests/integration/test_constraints.py::test_rollbacks_left_shared_data_unchanged
+PASSED tests/integration/test_idempotency.py::test_reinitialization_creates_no_duplicates
+PASSED tests/integration/test_idempotency.py::test_application_changes_survive_reinitialization
+PASSED tests/integration/test_idempotency.py::test_module4_engine_repeat_delivery_is_skipped
+PASSED tests/integration/test_initialization.py::test_init_summary
+PASSED tests/integration/test_initialization.py::test_exactly_10000_imported_books
+PASSED tests/integration/test_initialization.py::test_batch2_is_not_loaded
+PASSED tests/integration/test_initialization.py::test_one_synthetic_copy_per_imported_book
+PASSED tests/integration/test_initialization.py::test_ingestion_run_recorded_with_counts
+PASSED tests/integration/test_initialization.py::test_log_entry_preserves_warnings_and_review_records
+PASSED tests/integration/test_initialization.py::test_export_reproduces_module4_log_format
+PASSED tests/integration/test_initialization.py::test_markers_recorded
+PASSED tests/integration/test_initialization.py::test_seed_covers_approved_scenarios
+PASSED tests/integration/test_reconciliation.py::test_every_field_reconciles
+PASSED tests/integration/test_reconciliation.py::test_special_values_preserved
+PASSED tests/integration/test_reconciliation.py::test_staging_columns_are_module4_columns
+PASSED tests/regression/test_module4_provenance.py::test_every_copied_file_matches_its_recorded_sha256
+PASSED tests/regression/test_module4_provenance.py::test_no_unrecorded_files_in_module4
+PASSED tests/regression/test_module4_provenance.py::test_books_csv_is_the_original_dataset
+PASSED tests/unit/test_units.py::test_publication_year_derivation[2008.0-2008]
+PASSED tests/unit/test_units.py::test_publication_year_derivation[-720.0--720]
+PASSED tests/unit/test_units.py::test_publication_year_derivation[-1750.0--1750]
+PASSED tests/unit/test_units.py::test_publication_year_derivation[1997-1997]
+PASSED tests/unit/test_units.py::test_publication_year_derivation[ 1984.0 -1984]
+PASSED tests/unit/test_units.py::test_publication_year_derivation[None-None]
+PASSED tests/unit/test_units.py::test_publication_year_derivation[-None]
+PASSED tests/unit/test_units.py::test_publication_year_derivation[   -None]
+PASSED tests/unit/test_units.py::test_publication_year_derivation[abc-None]
+PASSED tests/unit/test_units.py::test_publication_year_derivation[2008.5-None]
+PASSED tests/unit/test_units.py::test_publication_year_derivation[NaN-None]
+PASSED tests/unit/test_units.py::test_publication_year_derivation[99999.0-None]
+PASSED tests/unit/test_units.py::test_disposable_database_names_are_accepted[postgresql://library:pw@db:5432/library_test]
+PASSED tests/unit/test_units.py::test_disposable_database_names_are_accepted[postgresql://library:pw@db:5432/library_reinit_test]
+PASSED tests/unit/test_units.py::test_unsafe_database_names_are_refused[postgresql://library:pw@db:5432/library]
+PASSED tests/unit/test_units.py::test_unsafe_database_names_are_refused[postgresql://library:pw@db:5432/postgres]
+PASSED tests/unit/test_units.py::test_unsafe_database_names_are_refused[postgresql://library:pw@db:5432/library_testing]
+PASSED tests/unit/test_units.py::test_unsafe_database_names_are_refused[postgresql://library:pw@db:5432/_test]
+PASSED tests/unit/test_units.py::test_unsafe_database_names_are_refused[postgresql://library:pw@db:5432/]
+PASSED tests/unit/test_units.py::test_operational_name_refused_even_with_test_suffix
+PASSED tests/unit/test_units.py::test_error_body_shape
+PASSED tests/unit/test_units.py::test_settings_require_database_url
+PASSED tests/unit/test_units.py::test_settings_parse_lists_and_booleans
+PASSED tests/unit/test_units.py::test_seed_plan_follows_rules
+======================== 72 passed, 1 warning in 7.31s =========================
