@@ -1,7 +1,7 @@
 # API Contract
 
-**Status:** implemented on branch `feature/api` (Step 4), 2026-12-06.
-**Source of truth:** the running application's `http://localhost:8000/openapi.json` (OpenAPI 3.1, "Library API" 1.0.0) and interactive docs at `http://localhost:8000/docs`. This document explains the contract; if the two ever disagree, the generated specification is what the code does.
+**Status:** implemented and validated, 2026-12-06 (Steps 4 and 5).
+**Source of truth:** the running application's `http://localhost:8000/openapi.json` (OpenAPI 3.1, "Library API" 1.0.0; 10 paths, 17 operations, 24 schemas) and interactive docs at `http://localhost:8000/docs`. A copy is saved in `docs/openapi.json` (regeneration steps are in the README). This document explains the contract; if they ever disagree, the running specification is what the code does.
 
 ## Conventions
 
@@ -59,6 +59,14 @@ For 422, `details` lists each problem: `{"location": "body" | "query" | "path", 
 | 422 | `validation_error` |
 | 500 | `internal_error` (no internal detail is returned) |
 | 503 | `database_unavailable`, `database_not_initialized` (health only) |
+
+**Documented per operation.** In `/openapi.json`, every operation lists 500 and 503, and each lists exactly the 404, 409, and 422 responses it can return. Every listed error uses the `ErrorResponse` schema. A test triggers each documented 404, 409, and 422 for every operation with a real request, and triggers 500 and 503 for all 17 operations. A 404 for an unknown path and a 405 for a wrong method come from routing and are not listed per operation.
+
+**When the database is down**, every endpoint returns 503 `database_unavailable`. A request waits up to 3 seconds for a connection before answering (the health check answers at once). The API recovers by itself as soon as the database is back; no restart is needed.
+
+### Exception: rejected CORS preflight requests
+
+One response does **not** use the JSON error format. When a browser sends a CORS preflight (`OPTIONS`) from an origin that is not on the allowed list, Starlette's CORS middleware answers `400` with the plain-text body `Disallowed CORS origin`, before the request reaches the application. This happens only for origins that are not allowed, so the frontend at an approved origin never sees it. In the browser it shows up as a network failure ("Failed to fetch"), not as an HTTP response the page can read. Simple requests (such as a `GET` without custom headers) from an unapproved origin reach the API, but the browser hides the response because `Access-Control-Allow-Origin` is absent.
 
 ## Endpoints
 
@@ -163,4 +171,5 @@ Detail adds `has_loan_history` and `deletable`. Emails are stored lowercased and
 | `q` is limited to 200 characters rather than 10 words | Simpler and equally protective | None in practice |
 | `GET /api/ingestion/runs` implemented (was optional) | Cheap, and makes the preserved warning counts visible | Optional to use |
 | 405 `method_not_allowed` documented | Completes the error code list | None |
-| CORS preflight from an origin that is not allowed gets Starlette's plain-text `400 Disallowed CORS origin`, not the JSON error body | Produced by the CORS middleware before the application runs | None for the approved origins |
+| CORS preflight from an origin that is not allowed gets Starlette's plain-text `400 Disallowed CORS origin`, not the JSON error body | Produced by the CORS middleware before the application runs (see the exception above) | None for the approved origins |
+| Every operation documents 500 and 503 (added in Step 5) | The Step 4 specification listed 503 but not 500 | None: documentation only |

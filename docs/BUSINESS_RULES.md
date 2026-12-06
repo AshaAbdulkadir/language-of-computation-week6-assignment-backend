@@ -1,6 +1,6 @@
 # Business Rules (Module 6)
 
-**Status:** implemented and tested on `feature/api`, 2026-12-06. Constants live in `app/rules.py`.
+**Status:** implemented, tested, and validated end to end, 2026-12-06. Constants live in `app/rules.py`.
 
 **Today** means the current calendar date in `America/Chicago` (`APP_TIMEZONE`, decision A6), computed by the server.
 

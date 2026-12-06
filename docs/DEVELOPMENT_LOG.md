@@ -143,3 +143,39 @@ Ownership and authentication were already `AshaAbdulkadir`, but commits carried 
 **Open items**
 - Review and merge of the `feature/api` pull request (D1).
 - Not yet done: the collaborator invitation, the handoff to George, a real-browser CORS check, and the Windows check.
+
+## 2026-12-06: Final validation and merge (Step 5)
+
+**Done**
+- **OpenAPI fix:** every operation now documents 500 and 503. Two tests now hold the documentation to behavior: for every operation, each documented 404, 409, and 422 response is triggered by a real request, and 500 and 503 are triggered for all 17 operations.
+- **Documented exceptions and limitations:**
+  - the plain-text 400 for a rejected CORS preflight, documented as the one exception to the JSON error format
+  - accent-sensitive search
+  - the test client deprecation warning, which needs no dependency change
+- **End-to-end validation** in a disposable project from a fresh clone:
+  - an uncached build
+  - initial data, the full API, Swagger
+  - the original `report.html` with an exported log in a real browser
+  - real-browser CORS from an approved and an unapproved origin
+  - persistence, database outage and recovery, and a destructive reset confined to the disposable volume
+- **Documentation:**
+  - Saved `docs/openapi.json` from the running API.
+  - Wrote `docs/FRONTEND_INTEGRATION.md` for George.
+  - Rewrote the README for macOS and Windows users.
+  - Brought the contract, rules, decisions, provenance, and test results up to date.
+- **George's repository:** checked again, read-only. It was unchanged since 2026-12-05 and had no open pull requests, so his questions are as recorded.
+
+**AI mistakes and corrections**
+
+| # | Mistake | Effect | Correction |
+|---|---|---|---|
+| 15 | The Step 4 report said every 4xx and 5xx response was documented, but the OpenAPI summary listed no 500 responses | An overstated claim in the report; found by Asha's review | Added 500 to every operation, and added tests that compare documented errors with actual responses for all 17 operations |
+| 16 | The first draft of `FRONTEND_INTEGRATION.md` promised George that any later change "will not remove or rename existing fields", a commitment made on Asha's behalf | Would have committed Asha to a policy she had not approved | Reworded before commit: no further changes are planned, and Asha will tell George before any change is merged |
+
+**Verified observation:** an uncached build's log showed one `CACHED` step. It was checked rather than assumed: the step is `WORKDIR /app`, and every Python package was downloaded again.
+
+**Open items after this step**
+- Windows confirmation (George).
+- The collaborator invitation to `AshaAbdulkadir` (George sends it) and Asha's invitation of `Georgec4444` to the backend.
+- Sending the handoff, and the Canvas submission.
+- Optionally, preparing a fresh demonstration database for the 2026-12-10 presentation, in a disposable project (S1).

@@ -2,7 +2,7 @@
 
 **Project:** Module 6 library backend (MSAI-5523)
 **Owner:** Asha Abdulkadir
-**Status of this record:** 2026-12-06, end of the API step (Step 4)
+**Status of this record:** 2026-12-06, final backend validation (Step 5)
 
 Decisions D1 to D18 were approved after discovery. Decisions A1 to A12 were proposed in the Step 2 design and approved, together with ten required safeguards, recorded here as S1 to S10. (They are numbered S so they cannot be confused with the clarifications C1 to C9 in `module4/rules.md`.)
 
@@ -104,3 +104,14 @@ An attempt to change a locked field returns `409 book_identity_locked` (manual) 
 | Path and query IDs are limited to 2147483647 | Larger values would overflow PostgreSQL `integer` and surface as 500 errors |
 | Manual ISBN validation imports the Module 4 checksum functions | One definition of a valid ISBN across ingestion and the API |
 | Write tests run on a fresh copy of an initialized template database per test; read-only tests share one copy | Isolation without a 1-second initialization per test; every name ends in `_test` and passes the S1 guard |
+
+## Decisions in the final validation step (Step 5)
+
+| Decision | Reason |
+|---|---|
+| Every operation documents 500 (`internal_error`) and 503 (`database_unavailable`) in OpenAPI | The Step 4 specification omitted 500. A test now triggers every documented error response for every operation. |
+| The plain-text 400 for a rejected CORS preflight is documented as the one exception to the JSON error format, not changed | It is produced by Starlette's CORS middleware before the application runs, and only for origins that are not allowed. Wrapping the middleware would add code for a case the approved frontend never meets. |
+| Search stays accent-sensitive | Documented limitation; folding accents would need the `unaccent` extension and changes to every search query. |
+| Keep `httpx` 0.29.0 for the test client despite Starlette's deprecation warning | `starlette.testclient` deliberately falls back to `httpx` and only warns; `httpx` is used only by the tests, and no compatibility or security problem was found. `httpx2` exists (2.18.0) and is the path if Starlette removes the fallback. |
+| `docs/openapi.json` is a saved copy; the running API is authoritative | Offline reading and frontend planning, with documented regeneration steps |
+| Docker health check timing left as is (10 s interval, 6 retries) | During a 35-second database outage the container stayed "healthy" while every API request correctly returned 503. A container is reported unhealthy after about a minute of failures. That is acceptable for local use, and the API recovers by itself. |
