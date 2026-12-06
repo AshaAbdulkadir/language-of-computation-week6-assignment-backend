@@ -1,0 +1,12 @@
+# Store and check out text files with LF line endings on every platform,
+# so files copied into Linux containers behave the same on Mac and Windows (D15).
+* text=auto eol=lf
+
+# The Module 4 files are kept byte for byte as copied (module4/SHA256SUMS).
+# books-batch2.csv has CRLF line endings, so no conversion may touch this folder.
+module4/** -text
+
+# Binary files are never converted.
+*.png binary
+*.jpg binary
+*.db binary

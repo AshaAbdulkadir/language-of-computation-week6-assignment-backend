@@ -1,0 +1,22 @@
+# Runtime dependencies, pinned to the versions resolved and verified in
+# python:3.13-slim on 2026-12-06 (linux/arm64; amd64 wheels confirmed for
+# psycopg-binary and pydantic-core).
+fastapi==0.165.2
+uvicorn==0.55.0
+psycopg[binary]==3.3.9
+psycopg-binary==3.3.9
+psycopg-pool==3.3.3
+
+# Transitive dependencies, pinned for repeatable builds.
+annotated-doc==0.0.7
+annotated-types==0.8.0
+anyio==4.16.0
+click==8.5.1
+h11==0.16.0
+idna==3.21
+opentelemetry-api==1.46.1
+pydantic==2.14.4
+pydantic_core==2.50.5
+starlette==1.10.0
+typing-inspection==0.4.5
+typing_extensions==4.16.0
