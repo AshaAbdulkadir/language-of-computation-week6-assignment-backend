@@ -95,3 +95,51 @@ Ownership and authentication were already `AshaAbdulkadir`, but commits carried 
 
 **Open items**
 - Not yet done: the books, members, loans, and dashboard endpoints; the collaborator invitation; the handoff to George.
+
+## 2026-12-06: API and business logic (Step 4)
+
+**Done**
+- **Shared infrastructure:**
+  - business rule constants (`app/rules.py`)
+  - dictionary rows, read snapshots, and write transactions (`app/db.py`)
+  - database failures mapped to 503 on every endpoint
+  - the error helpers, and request models that forbid unknown fields
+  - search, sorting, and paging helpers, and a replaceable "today"
+- **Endpoints:** books (5), members (5), loans (4), the dashboard, and the optional ingestion runs endpoint, alongside health.
+- **Tests:** 90 new: API, concurrency, dashboard reconciliation, error format, CORS, OpenAPI, and unit tests. Write tests use a fresh copy of a template database each time.
+- **Verification:**
+  - Ran both suites: 162 and 59 passed.
+  - Injected three faults to confirm the tests catch them.
+  - Collected real HTTP evidence in a disposable Compose project.
+  - Recreated the operational API on the new image, using read-only checks only.
+- **Commits:** six implementation commits plus documentation, all as `Asha Abdulkadir <108083155+AshaAbdulkadir@users.noreply.github.com>`.
+
+**Decisions made while implementing** (also in `ARCHITECTURE_DECISIONS.md`)
+- **S2 for lent manual books:** title, authors, and ISBN lock once a book has loan history, while publication year stays editable. This adds the code `book_identity_locked`.
+- **Identifier limits:** IDs above 2147483647 are rejected with 422. Without that, they would overflow PostgreSQL `integer` and return 500.
+- **Dashboard shape:** the dashboard's `loans` uses the same shape as the loan list's `counts`, so it gains `all`.
+- **Search length:** `q` is limited to 200 characters instead of 10 words.
+- All of these are listed with their frontend impact in `API_CONTRACT.md`.
+
+**AI mistakes and corrections**
+
+| # | Mistake | Effect | Correction |
+|---|---|---|---|
+| 8 | Wrote `count(*) AS all`. `all` is a reserved word in PostgreSQL. | Would have failed every loan list request | Caught on review before the first run; quoted as `"all"` |
+| 9 | Declared each path parameter as one shared `Path(...)` object reused by several endpoints | Risk of FastAPI sharing state between endpoints | Changed to `Annotated[int, Path(...)]` before the first run |
+| 10 | Named a test fixture `sql`, which shadowed `from psycopg import sql` in the same `conftest.py` | First run: 1 error at setup (`'FixtureFunctionDefinition' object has no attribute 'SQL'`) | Imported the module as `pgsql` |
+| 11 | Picked `4390234830` as an "invalid ISBN" without checking that its check digit was actually wrong | The test could have been wrong | Replaced, before running, with the 9-digit `043902348`, which is certainly invalid and also proves manual entry is not padded (A7) |
+| 12 | Left a meaningless alias assignment in a dashboard test helper | Untidy code | Removed |
+| 13 | Counted 161 tests from the recorded `-s` output, because the recovery test's printed line split its result line | Possible miscount in the report | Rechecked: pytest collected and passed 162 |
+| 14 | The randomized 12-request race alone did not detect a missing member lock (fault M1) | A race test alone would have given false confidence | Kept the deterministic lock test that does detect it, and recorded this in `TEST_RESULTS.md` |
+
+**Observed limitations**
+- **CORS rejection format.** A CORS preflight from an origin that isn't allowed gets Starlette's plain-text 400, not the JSON error body.
+- **Accents.** Search does not fold accents.
+- **Single worker.** Uvicorn runs one worker, which is enough for local use.
+- **Demo data drifts.** Statuses move as days pass, because the demonstration loans are dated relative to first start (A9). For the 2026-12-10 presentation, statuses will have moved four days. Any fresh demonstration database must be prepared in a disposable project, never by resetting the operational one (S1).
+- **Deprecation warning.** The `httpx2` warning from the test client is still present.
+
+**Open items**
+- Review and merge of the `feature/api` pull request (D1).
+- Not yet done: the collaborator invitation, the handoff to George, a real-browser CORS check, and the Windows check.

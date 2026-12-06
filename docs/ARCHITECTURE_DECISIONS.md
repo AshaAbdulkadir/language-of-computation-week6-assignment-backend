@@ -2,7 +2,7 @@
 
 **Project:** Module 6 library backend (MSAI-5523)
 **Owner:** Asha Abdulkadir
-**Status of this record:** 2026-12-06, end of the foundation step
+**Status of this record:** 2026-12-06, end of the API step (Step 4)
 
 Decisions D1 to D18 were approved after discovery. Decisions A1 to A12 were proposed in the Step 2 design and approved, together with ten required safeguards, recorded here as S1 to S10. (They are numbered S so they cannot be confused with the clarifications C1 to C9 in `module4/rules.md`.)
 
@@ -16,33 +16,33 @@ Decisions D1 to D18 were approved after discovery. Decisions A1 to A12 were prop
 | D2 | GitHub account `AshaAbdulkadir` | Implemented | Repository owner |
 | D3 | Separate `book_copies` table; one synthetic copy per imported book | Implemented | `app/schema.sql`, `app/init_db.py` |
 | D4 | Preserve Module 4 `rules.md` v1.1; load only the original 10,000-row `books.csv` | Implemented | `module4/`, `app/ingestion/loader.py` |
-| D5 | 14-day loans, due soon within 3 days, at most 5 active loans per member, no late fees | Partly: seed data follows it; enforcement Planned | `app/seed.py` |
-| D6 | Controlled book and member CRUD that protects identity, referential integrity, and loan history | Database protections Implemented; endpoints Planned | `app/schema.sql` |
+| D5 | 14-day loans, due soon within 3 days, at most 5 active loans per member, no late fees | Implemented | `app/rules.py`, `app/services/loans.py` |
+| D6 | Controlled book and member CRUD that protects identity, referential integrity, and loan history | Implemented | `app/services/books.py`, `app/services/members.py`, `app/schema.sql` |
 | D7 | Synthetic members and loans covering the loan statuses; repeatable, no duplicates | Implemented | `app/seed.py` |
 | D8 | Explicit CORS for approved local frontend origins | Implemented | `app/main.py`, `docker-compose.yml` |
-| D9 | Server-side pagination and search | Planned | |
-| D10 | ISO 8601 dates | Implemented for health; Planned for the rest | |
+| D9 | Server-side pagination and search | Implemented | `app/services/query.py` |
+| D10 | ISO 8601 dates | Implemented | Pydantic `date` fields |
 | D11 | One documented JSON error format | Implemented | `app/errors.py` |
 | D12 | Named PostgreSQL volume | Implemented | `week6-library_pgdata` |
 | D13 | Automatic, repeatable, idempotent initialization | Implemented | `app/init_db.py` |
 | D14 | No authentication; local use only | Implemented | API bound to `127.0.0.1`; database not published |
 | D15 | Multi-architecture images, LF line endings | Implemented | `Dockerfile`, `.gitattributes`, no shell scripts |
 | D16 | Database-aware health endpoint | Implemented | `app/routers/health.py` |
-| D17 | Backend computes availability, statuses, and counts | Planned; no status is stored | `app/schema.sql` |
-| D18 | Preserve Module 4 regression coverage; add API and PostgreSQL tests | Implemented for the foundation | `tests/`, `module4/tests/` |
+| D17 | Backend computes availability, statuses, and counts | Implemented; nothing is stored | `app/services/` |
+| D18 | Preserve Module 4 regression coverage; add API and PostgreSQL tests | Implemented | `tests/`, `module4/tests/` |
 
 ## Design decisions A1 to A12
 
 | # | Decision | State | Notes |
 |---|---|---|---|
 | A1 | Run the **unchanged** Module 4 engine in temporary SQLite staging, then copy the result into PostgreSQL | Implemented | Reuses the tested rules instead of rewriting them. PostgreSQL is the only database the API uses. |
-| A2 | Imported books are locked: their identity fields cannot be edited and they cannot be deleted. Manual books are managed (see S2). | Planned (API step) | Database supports it with `source`. |
+| A2 | Imported books are locked: their identity fields cannot be edited and they cannot be deleted. Manual books are managed (see S2). | Implemented | 409 `imported_book_locked` |
 | A3 | Member status is `active` or `suspended` | Implemented | CHECK constraint |
-| A4 | Overdue loans count toward the 5-loan limit; no other block | Planned | |
-| A5 | A member cannot hold two copies of the same book at once | Planned | |
+| A4 | Overdue loans count toward the 5-loan limit; no other block | Implemented | |
+| A5 | A member cannot hold two copies of the same book at once | Implemented | 409 `already_borrowing_book` |
 | A6 | "Today" is the date in `America/Chicago` | Implemented | `APP_TIMEZONE`; also `TZ`, so Module 4 log times are local |
-| A7 | Manually entered invalid ISBNs are rejected (422), not repaired | Planned | |
-| A8 | Manual publication year: -3000 to the current year, not 0 | Planned (API); database allows -5000 to 2100 so imported data is never rejected | |
+| A7 | Manually entered invalid ISBNs are rejected (422), not repaired | Implemented | `app/services/isbn.py` reuses the Module 4 checksum functions |
+| A8 | Manual publication year: -3000 to the current year, not 0 | Implemented (API); database allows -5000 to 2100 so imported data is never rejected | |
 | A9 | Demonstration loan dates are relative to the first-start date | Implemented | `seed_date` in `app_meta` |
 | A10 | No street address for members; phone optional; fictional `example.edu` people | Implemented | |
 | A11 | Ingestion log stored in the database, exportable as `ingestion-log.json` | Implemented | `app/ingestion/export_log.py` |
@@ -60,7 +60,7 @@ Decisions D1 to D18 were approved after discovery. Decisions A1 to A12 were prop
 | Manual, never lent | title, authors, ISBN, publication year | |
 | Manual, with any loan history | publication year | title, authors, ISBN; cannot be deleted |
 
-An attempt to change a locked field returns `409` with a specific error code. *Planned; recorded here as the rule.*
+An attempt to change a locked field returns `409 book_identity_locked` (manual) or `409 imported_book_locked` (imported). *Implemented and tested, including that the historical loan still reads with the original title.*
 
 **S3. The health endpoint's 503 follows the error contract.** `{"error": {"code": "database_unavailable" or "database_not_initialized", "message": ..., "details": []}}`. *Implemented and tested.*
 
@@ -70,11 +70,11 @@ An attempt to change a locked field returns `409` with a specific error code. *P
 
 **S6. Provenance, licensing, and publication suitability.** Module 4 files were copied from commit `57ff921` with SHA-256 records (`module4/PROVENANCE.md`, `module4/SHA256SUMS`). The source repository is already public. The dataset is CC BY-SA 4.0 and is attributed in the README and the provenance file. No credentials, private files, or unrelated coursework are included. *Implemented.*
 
-**S7. Dashboard and pagination counts are internally consistent.** Planned approach for the API step: each response computes its counts and its page from the same read-only, repeatable-read transaction, so totals and items describe one snapshot. *Planned.*
+**S7. Dashboard and pagination counts are internally consistent.** Every list request runs in one read-only REPEATABLE READ transaction, so `items`, `total`, and loan `counts` describe one snapshot; the dashboard is a single statement. Tests check that dashboard counts equal the list endpoints' counts and independent SQL. *Implemented.*
 
 **S8. Architecture decisions and development log.** This file and `docs/DEVELOPMENT_LOG.md`. *Implemented.*
 
-**S9. No silent removal of approved functionality.** CRUD and ingestion reporting stay in scope. The optional `GET /api/ingestion/runs` may be deferred; the export command already meets the reporting requirement. *Policy.*
+**S9. No silent removal of approved functionality.** All approved CRUD is implemented, and the optional `GET /api/ingestion/runs` was implemented too. *Met.*
 
 **S10. Keep it practical.** Two containers, one image, no ORM, no migration framework, no message queue, and no reverse proxy. *Policy.*
 
@@ -90,3 +90,17 @@ An attempt to change a locked field returns `409` with a specific error code. *P
 | No shell scripts; the container starts with `python -m app.main` | Removes the Windows line-ending failure mode entirely. |
 | API port overridable with `API_PORT` (default 8000) | Allows an isolated second Compose project for destructive checks without touching the operational stack. |
 | Image tags `python:3.13-slim` and `postgres:17`, digests recorded but not pinned | Keeps security patches; the digests used for the evidence are in `docs/TEST_RESULTS.md`. |
+
+## Implementation choices made in the API step (Step 4)
+
+| Choice | Reason |
+|---|---|
+| Pool rows are dictionaries (`dict_row`) | Responses are built by column name, not position |
+| Each list request is one read-only REPEATABLE READ transaction | S7: counts and items describe the same snapshot |
+| Checkout locks member, then copy (`FOR UPDATE SKIP LOCKED`), then inserts | Step 2 design; proven by two deterministic lock tests and two parallel races |
+| "Today" is `app.state.today`, a replaceable function | Tests freeze the date to check every status boundary; production uses `APP_TIMEZONE` |
+| Request bodies forbid unknown fields | B8: a client-sent `due_on` is rejected, not silently ignored |
+| Database connection failures anywhere map to 503 `database_unavailable` | One error contract for every endpoint, not only health |
+| Path and query IDs are limited to 2147483647 | Larger values would overflow PostgreSQL `integer` and surface as 500 errors |
+| Manual ISBN validation imports the Module 4 checksum functions | One definition of a valid ISBN across ingestion and the API |
+| Write tests run on a fresh copy of an initialized template database per test; read-only tests share one copy | Isolation without a 1-second initialization per test; every name ends in `_test` and passes the S1 guard |

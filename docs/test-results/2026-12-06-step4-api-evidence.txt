@@ -1,0 +1,98 @@
+=== Successful requests
+
+>>> GET /api/books?page_size=2
+<<< 200 {"page": 1, "page_size": 2, "total": 10000, "total_pages": 5000, "items": [{"book_id": 2618, "source": "csv", "title": "1,000 Places to See Before You Die", "authors": "Patricia Schultz", "isbn_10": "0761104844", "isbn_13": "9780761104841", "publication_year": 2003, "language_code": null, "average_rating": "3.83", "small_image_url": "https://s.gr-assets.com/assets/nophoto/book/50x75-a91bf249278a81aabab721ef782c4a74.png", "total_copies": 1, "available_copies": 1}, {"book_id": 8097, "source": "csv", "title": "100 Bullets, Vol. 1: First Shot, Last Call", "authors": "Brian Azzarello, Eduardo Risso", "isbn_10": "1563896451", "isbn_13": "9781563896453", "publication_year": 1999, "language_code": "eng", "average_rating": "3.82", "small_image_url": "https://images.gr-assets.com/books/1327888942s/94510.jpg", "total_copies": 1, "available_copies": 1}]}
+
+>>> GET /api/books?q=0-439-02348-3
+<<< 200 {"page": 1, "page_size": 25, "total": 1, "total_pages": 1, "items": [{"book_id": 1, "source": "csv", "title": "The Hunger Games (The Hunger Games, #1)", "authors": "Suzanne Collins", "isbn_10": "0439023483", "isbn_13": "9780439023481", "publication_year": 2008, "language_code": "eng", "average_rating": "4.34", "small_image_url": "https://images.gr-assets.com/books/1447303603s/2767052.jpg", "total_copies": 1, "available_copies": 0}]}
+
+>>> GET /api/books?sort=publication_year&page_size=2
+<<< 200 {"page": 1, "page_size": 2, "total": 10000, "total_pages": 5000, "items": [{"book_id": 2076, "source": "csv", "title": "The Epic of Gilgamesh", "authors": "Anonymous, N.K. Sandars", "isbn_10": "0141026286", "isbn_13": "9780141026282", "publication_year": -1750, "language_code": "eng", "average_rating": "3.63", "small_image_url": "https://s.gr-assets.com/assets/nophoto/book/50x75-a91bf249278a81aabab721ef782c4a74.png", "total_copies": 1, "available_copies": 1}, {"book_id": 2142, "source": "csv", "title": "The Iliad/The Odyssey", "authors": "Homer, Robert Fagles, Bernard Knox", "isbn_10": "0147712556", "isbn_13": "9780147712554", "publication_year": -762, "language_code": "eng", "average_rating": "4.03", "small_image_url": "https://s.gr-assets.com/assets/nophoto/book/50x75-a91bf249278a81aabab721ef782c4a74.png", "total_copies": 1, "available_copies": 1}]}
+
+>>> GET /api/books/1
+<<< 200 {"book_id": 1, "source": "csv", "title": "The Hunger Games (The Hunger Games, #1)", "authors": "Suzanne Collins", "isbn_10": "0439023483", "isbn_13": "9780439023481", "publication_year": 2008, "language_code": "eng", "average_rating": "4.34", "small_image_url": "https://images.gr-assets.com/books/1447303603s/2767052.jpg", "total_copies": 1, "available_copies": 0, "raw": {"goodreads_book_id": "2767052", "best_book_id": "2767052", "work_id": "2792775", "books_count": "272", "isbn": "439023483", "isbn13": "9.78043902348e+12", "authors": "Suzanne Collins", "original_publication_year": "2008.0", "original_title": "The Hunger Games", "title": "The Hunger Games (The Hunger Games, #1)", "language_code": "eng", "average_rating": "4.34", "ratings_count": "4780653", "work_ratings_count": "4942365", "work_text_reviews_count": "155254", "ratings_1": "66715", "ratings_2": "127936", "ratings_3": "56009
+
+>>> POST /api/books  {"title": "Evidence Manual Book", "authors": "A. Writer", "isbn": "0-306-40615-2", "publication_year": 2019}
+<<< 201 {"book_id": 1000000, "source": "manual", "title": "Evidence Manual Book", "authors": "A. Writer", "isbn_10": "0306406152", "isbn_13": "9780306406157", "publication_year": 2019, "language_code": null, "average_rating": null, "small_image_url": null, "total_copies": 1, "available_copies": 1, "raw": null, "has_loan_history": false, "editable_fields": ["title", "authors", "isbn", "publication_year"], "deletable": true}
+
+>>> PATCH /api/books/1000000  {"publication_year": 2020}
+<<< 200 {"book_id": 1000000, "source": "manual", "title": "Evidence Manual Book", "authors": "A. Writer", "isbn_10": "0306406152", "isbn_13": "9780306406157", "publication_year": 2020, "language_code": null, "average_rating": null, "small_image_url": null, "total_copies": 1, "available_copies": 1, "raw": null, "has_loan_history": false, "editable_fields": ["title", "authors", "isbn", "publication_year"], "deletable": true}
+
+>>> GET /api/members?page_size=2
+<<< 200 {"page": 1, "page_size": 2, "total": 6, "total_pages": 3, "as_of": "2026-12-06", "items": [{"member_id": 1, "first_name": "Avery", "last_name": "Brooks", "full_name": "Avery Brooks", "email": "avery.brooks@example.edu", "phone": null, "member_since": "2025-11-01", "status": "active", "active_loans": 5, "overdue_loans": 1}, {"member_id": 6, "first_name": "Farah", "last_name": "Haddad", "full_name": "Farah Haddad", "email": "farah.haddad@example.edu", "phone": null, "member_since": "2026-12-01", "status": "active", "active_loans": 0, "overdue_loans": 0}]}
+
+>>> POST /api/members  {"first_name": "Evidence", "last_name": "Member", "email": "Evidence.Member@Example.edu"}
+<<< 201 {"member_id": 7, "first_name": "Evidence", "last_name": "Member", "full_name": "Evidence Member", "email": "evidence.member@example.edu", "phone": null, "member_since": "2026-12-06", "status": "active", "active_loans": 0, "overdue_loans": 0, "has_loan_history": false, "deletable": true}
+
+>>> GET /api/loans?status=due_soon
+<<< 200 {"page": 1, "page_size": 25, "total": 2, "total_pages": 1, "as_of": "2026-12-06", "counts": {"all": 10, "active": 8, "on_loan": 4, "due_soon": 2, "overdue": 2, "returned": 2}, "items": [{"loan_id": 1, "status": "due_soon", "checked_out_on": "2026-11-22", "due_on": "2026-12-06", "returned_on": null, "days_overdue": 0, "copy_id": 1, "book": {"book_id": 1, "title": "The Hunger Games (The Hunger Games, #1)", "authors": "Suzanne Collins"}, "member": {"member_id": 1, "full_name": "Avery Brooks", "email": "avery.brooks@example.edu"}}, {"loan_id": 2, "status": "due_soon", "checked_out_on": "2026-11-25", "due_on": "2026-12-09", "returned_on": null, "days_overdue": 0, "copy_id": 2, "book": {"book_id": 2, "title": "Harry Potter and the Sorcerer's Stone (Harry Potter, #1)", "authors": "J.K. Rowling, Mary GrandPr\u00e9"}, "member": {"member_id": 1, "full_name": "Avery Brooks", "email": "avery.brooks@
+
+=== Validation and business conflicts
+
+>>> POST /api/books  {"title": "T", "authors": "A", "isbn": "0306406153"}
+<<< 422 {"error": {"code": "validation_error", "message": "The request has 1 invalid field.", "details": [{"location": "body", "field": "isbn", "message": "Not a valid ISBN-10: check the digits and the check digit."}]}}
+
+>>> POST /api/books  {"title": "T", "authors": "A", "isbn": "0439023483"}
+<<< 409 {"error": {"code": "isbn_taken", "message": "This ISBN already belongs to book 1.", "details": []}}
+
+>>> POST /api/books  {"title": "T", "authors": "A", "publication_year": 0}
+<<< 422 {"error": {"code": "validation_error", "message": "The request has 1 invalid field.", "details": [{"location": "body", "field": "publication_year", "message": "There is no year 0. Use -1 for 1 BCE and 1 for 1 CE."}]}}
+
+>>> PATCH /api/books/2  {"title": "Changed"}
+<<< 409 {"error": {"code": "imported_book_locked", "message": "Imported books cannot be edited: their fields come from the goodbooks-10k dataset.", "details": []}}
+
+>>> DELETE /api/books/2
+<<< 409 {"error": {"code": "imported_book_locked", "message": "Imported books cannot be deleted.", "details": []}}
+
+>>> POST /api/members  {"first_name": "A", "last_name": "B", "email": "AVERY.BROOKS@example.edu"}
+<<< 409 {"error": {"code": "email_taken", "message": "Another member already uses this email address.", "details": []}}
+
+>>> DELETE /api/members/1
+<<< 409 {"error": {"code": "member_has_loan_history", "message": "This member has borrowed books, so the record is kept. Set status to suspended instead.", "details": []}}
+
+>>> POST /api/loans  {"book_id": 500, "member_id": 6, "due_on": "2030-01-01"}
+<<< 422 {"error": {"code": "validation_error", "message": "The request has 1 invalid field.", "details": [{"location": "body", "field": "due_on", "message": "Extra inputs are not permitted"}]}}
+
+>>> POST /api/loans  {"book_id": 500, "member_id": 4}
+<<< 409 {"error": {"code": "member_not_active", "message": "Suspended members cannot borrow books. They can still return them.", "details": []}}
+
+>>> POST /api/loans  {"book_id": 500, "member_id": 1}
+<<< 409 {"error": {"code": "loan_limit_reached", "message": "Member 1 already has 5 unreturned loans, the maximum.", "details": []}}
+
+>>> POST /api/loans  {"book_id": 1, "member_id": 6}
+<<< 409 {"error": {"code": "no_copy_available", "message": "Every copy of this book is on loan.", "details": []}}
+
+>>> GET /api/books/99999
+<<< 404 {"error": {"code": "not_found", "message": "Book 99999 does not exist.", "details": []}}
+
+=== Inventory before and after checkout and return (book 500, member 6)
+BEFORE   book 500 available=1 | member 6 active_loans=0 | dashboard available_copies=9993 loans={'all': 10, 'active': 8, 'on_loan': 4, 'due_soon': 2, 'overdue': 2, 'returned': 2}
+
+>>> POST /api/loans  {"book_id": 500, "member_id": 6}
+<<< 201 {"loan_id": 11, "status": "on_loan", "checked_out_on": "2026-12-06", "due_on": "2026-12-20", "returned_on": null, "days_overdue": 0, "copy_id": 500, "book": {"book_id": 500, "title": "The Princess Diaries (The Princess Diaries, #1)", "authors": "Meg Cabot"}, "member": {"member_id": 6, "full_name": "Farah Haddad", "email": "farah.haddad@example.edu"}}
+CHECKOUT book 500 available=0 | member 6 active_loans=1 | dashboard available_copies=9992 loans={'all': 11, 'active': 9, 'on_loan': 5, 'due_soon': 2, 'overdue': 2, 'returned': 2}
+
+>>> POST /api/loans/11/return
+<<< 200 {"loan_id": 11, "status": "returned", "checked_out_on": "2026-12-06", "due_on": "2026-12-20", "returned_on": "2026-12-06", "days_overdue": 0, "copy_id": 500, "book": {"book_id": 500, "title": "The Princess Diaries (The Princess Diaries, #1)", "authors": "Meg Cabot"}, "member": {"member_id": 6, "full_name": "Farah Haddad", "email": "farah.haddad@example.edu"}}
+RETURN   book 500 available=1 | member 6 active_loans=0 | dashboard available_copies=9993 loans={'all': 11, 'active': 8, 'on_loan': 4, 'due_soon': 2, 'overdue': 2, 'returned': 3}
+
+>>> POST /api/loans/11/return
+<<< 409 {"error": {"code": "loan_already_returned", "message": "This loan has already been returned.", "details": []}}
+
+=== Real HTTP concurrency: 20 new members race for book 700 (one copy)
+outcomes: {201: 1, 'no_copy_available': 19}
+
+=== Real HTTP concurrency: one member requests 12 different books at once
+outcomes: {201: 5, 'loan_limit_reached': 7}
+member 28 active_loans: 5
+member 700 race id list size 20 greedy id 28
+API dashboard: {"as_of": "2026-12-06", "books": {"titles": 10001, "copies": 10001, "available_copies": 9987}, "members": {"total": 28, "active": 27, "suspended": 1}, "loans": {"all": 17, "active": 14, "on_loan": 10, "due_soon": 2, "overdue": 2, "returned": 3}}
+SET
+SQL titles 10001
+SQL copies 10001
+SQL available_copies 9987
+SQL members total/active/suspended 28 27 1
+SQL loans all/returned/unreturned 17 3 14
+SQL overdue (due < today) 2
+SQL due_soon (today..today+3) 2
+SQL on_loan (after today+3) 10

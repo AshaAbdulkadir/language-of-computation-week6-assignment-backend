@@ -12,9 +12,22 @@ A library application for managing books, members, and loans, built on the origi
 | Part | State |
 |---|---|
 | Docker setup, PostgreSQL schema, automatic data loading, health check | Done (merged into `main` through pull request #1) |
-| Books, Members, Loans, and Dashboard endpoints | **Not built yet.** Planned for the next stage. |
+| Books, Members, Loans, and Dashboard endpoints | Done on branch `feature/api` (pull request pending review) |
 
-The only endpoint today is `GET /api/health`. The OpenAPI specification at `http://localhost:8000/openapi.json` always describes exactly what exists.
+The OpenAPI specification at `http://localhost:8000/openapi.json` always describes exactly what exists. The contract is explained in `docs/API_CONTRACT.md` and the rules in `docs/BUSINESS_RULES.md`.
+
+## API at a glance
+
+| Area | Endpoints |
+|---|---|
+| Health | `GET /api/health` |
+| Dashboard | `GET /api/dashboard`, `GET /api/ingestion/runs` |
+| Books | `GET /api/books`, `GET /api/books/{book_id}`, `POST /api/books`, `PATCH /api/books/{book_id}`, `DELETE /api/books/{book_id}` |
+| Members | `GET /api/members`, `GET /api/members/{member_id}`, `POST /api/members`, `PATCH /api/members/{member_id}`, `DELETE /api/members/{member_id}` |
+| Loans | `GET /api/loans`, `GET /api/loans/{loan_id}`, `POST /api/loans`, `POST /api/loans/{loan_id}/return` |
+
+Lists are paginated (`page`, `page_size` up to 100) and searched on the server (`q`). Loans are 14 days; a member may hold 5 unreturned loans; statuses (`on_loan`, `due_soon`, `overdue`, `returned`) are computed from today's date in America/Chicago. Imported books are read-only; books added through the API can be edited and deleted until they are first lent (after that, only their publication year can change). Errors always look like `{"error": {"code", "message", "details"}}`. There is no login: this is a local application.
+
 
 ## What you need
 
@@ -97,7 +110,7 @@ docker compose run --rm api pytest
 docker compose run --rm -w /app/module4 api python -m pytest
 ```
 
-The first command runs the Module 6 tests. They create, use, and drop their own databases whose names end in `_test`, and they fail if the application database changes during the run. The second runs the unchanged 59-case Module 4 regression suite. Recorded results are in `docs/TEST_RESULTS.md`.
+The first command runs the Module 6 tests (162 on 2026-12-06). They create, use, and drop their own databases whose names end in `_test`, never send a request to the application database, and fail if it changes during the run. The second runs the unchanged 59-case Module 4 regression suite. Recorded results are in `docs/TEST_RESULTS.md`.
 
 ## Project layout
 
@@ -108,7 +121,10 @@ app/                 FastAPI application
   init_db.py         one-time, all-or-nothing initialization
   seed.py            fictional demonstration members and loans
   ingestion/         runs the Module 4 engine in staging; export and reconciliation tools
-  routers/           API endpoints
+  routers/           API endpoints (HTTP layer)
+  services/          business rules and SQL
+  schemas/           request and response models
+  rules.py           loan period, limits, and other business constants
 module4/             unchanged Module 4 engine, rules, data, and tests (see module4/PROVENANCE.md)
 tests/               Module 6 unit, regression, and integration tests
 docs/                decisions, development log, and test results

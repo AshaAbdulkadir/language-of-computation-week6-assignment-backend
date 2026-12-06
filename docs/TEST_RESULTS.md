@@ -124,3 +124,86 @@ To prove the pushed branch works from GitHub alone, without touching the operati
 - The Windows instructions, on a Windows computer (George).
 - CORS from a real browser on `http://localhost:5173`. Only the test client checked it.
 - A first start on a computer that has never downloaded the images. All timings above had the base images cached.
+
+## Run of 2026-12-06 (API, branch `feature/api`, Step 4)
+
+### Automated tests
+
+| Suite | Command | Collected | Passed | Failed | Skipped | Errors | Time |
+|---|---|---|---|---|---|---|---|
+| Module 6 tests (foundation and API) | `docker compose run --rm api python -m pytest -v -rA -s` | 162 | 162 | 0 | 0 | 0 | 27.59 s |
+| T01 Module 4 regression, unchanged | `docker compose run --rm -w /app/module4 api python -m pytest -v` | 59 | 59 | 0 | 0 | 0 | 6.13 s |
+
+**Total: 221 passing (131 before this step).** The 59 Module 4 names and outcomes are again identical to `module4/test-results.txt`. Raw output: `test-results/2026-12-06-step4-module6-tests.txt` and `test-results/2026-12-06-step4-T01-module4-regression.txt`. One warning, unchanged from Step 3: Starlette recommends `httpx2` for the test client.
+
+**New tests (90)**
+
+| File | Tests | Covers |
+|---|---|---|
+| `tests/api/test_books_api.py` | 29 | T11, T17, B4, B5: paging, deterministic sorting (BCE first, unknown years last both ways), search across fields, ISBNs with hyphens or spaces, years, literal wildcards, availability filter, detail with raw fields, manual create with one copy, 979 ISBNs, invalid ISBNs and years, missing, blank, extra, and mistyped fields, duplicate ISBNs, imported book protection, edits before and after lending, deletion |
+| `tests/api/test_members_api.py` | 8 | T12: listing with computed counts, search, filters, sorting, registration, case-insensitive email uniqueness, validation, edits, removal rules |
+| `tests/api/test_loans_api.py` | 16 | T13, T14, T16, B6, B8: counts for every status, counts independent of status and page but following search, boundaries (due yesterday, today, today + 3, today + 4; the date moving forward), checkout dates and inventory, no client dates, suspended member, 5-loan limit including overdue, no copy, duplicate borrowing, return, duplicate return, suspended member returning |
+| `tests/api/test_concurrency.py` | 4 | T15: 20 members race for one copy (exactly 1 succeeds); one member races for 12 books (exactly 5 succeed); a copy locked by another transaction is skipped without waiting; a held member lock makes a checkout wait and then correctly refuse at the limit |
+| `tests/api/test_dashboard_api.py` | 5 | T16: dashboard equals statistics recomputed in Python from raw rows; equals the list endpoints' counts; follows checkout, return, and the date; ingestion runs endpoint |
+| `tests/api/test_errors_cors_openapi.py` | 7 | T24, T22, T20: error body for 404, 405, 409, 422 (including malformed JSON), and 500 without internals; 503 on five endpoints while the database is missing, then recovery; CORS preflight allowed and refused; OpenAPI lists exactly the 17 operations, documents every error with `ErrorResponse`, and has no client dates in `LoanCreate` |
+| `tests/unit/test_query_and_isbn.py` | 21 | Wildcard escaping, ISBN detection, parameter binding, paging arithmetic, manual ISBN validation |
+
+**Recovery (T22).** With the database missing, the health, books, dashboard, loans, and member-create endpoints each returned 503 `database_unavailable`. After the database was created, the API answered 200 within 0.1 s, with the same running application and no restart.
+
+### Proof that the tests detect faults
+
+Each fault was injected, the image rebuilt, the relevant tests run, and the file restored with `git checkout`:
+
+| Injected fault | Result |
+|---|---|
+| M1: checkout no longer locks the member row | `test_member_lock_serializes_checkouts_for_the_limit` failed. The randomized 12-request race still passed, so the deterministic test is the one that guards this rule. |
+| M2: due-soon boundary changed from `<=` to `<` | 7 tests failed (status counts, boundaries, dashboard reconciliation) |
+| M3: search no longer escapes `%` and `_` | 2 tests failed (literal wildcard search and its unit test) |
+
+### Evidence from real HTTP requests
+
+A disposable Compose project (`week6-library-demo`, port 8001, its own volume) was started from the same code, exercised over HTTP, then removed with its volume and image. Full transcript: `test-results/2026-12-06-step4-api-evidence.txt`.
+
+**Checkout and return inventory (book 500, member 6)**
+
+| Moment | Book 500 available | Member 6 active loans | Dashboard available copies | Dashboard loans (all, active, on_loan, returned) |
+|---|---|---|---|---|
+| Before | 1 | 0 | 9,993 | 10, 8, 4, 2 |
+| After checkout (201, due today + 14) | 0 | 1 | 9,992 | 11, 9, 5, 2 |
+| After return (200) | 1 | 0 | 9,993 | 11, 8, 4, 3 |
+| Second return | 409 `loan_already_returned` | | | |
+
+(The dashboard showed 9,993 rather than 9,992 at the start because a manual book with one copy had been added earlier in the same run.)
+
+**Concurrency over real HTTP** (separate Uvicorn server, parallel clients):
+- 20 members requesting book 700 (one copy) at once: `{201: 1, no_copy_available: 19}`.
+- One member requesting 12 different books at once: `{201: 5, loan_limit_reached: 7}`. Afterward the member had 5 active loans.
+
+**Dashboard against independent SQL** (end of the same run):
+
+| Statistic | API | Independent SQL |
+|---|---|---|
+| titles, copies | 10,001, 10,001 | 10,001, 10,001 |
+| available copies | 9,987 | 9,987 (copies minus distinct copies with an open loan) |
+| members total, active, suspended | 28, 27, 1 | 28, 27, 1 |
+| loans all, returned, unreturned | 17, 3, 14 | 17, 3, 14 |
+| overdue, due soon, on loan | 2, 2, 10 | 2, 2, 10 (`due_on < today`; `today..today+3`; after `today+3`) |
+
+### Operational stack
+
+- The API container was recreated on the new image. It logged "Database already initialized ... no data was changed."
+- `/api/health` returned 200 with 10,000 books.
+- The operational fingerprint after all Step 4 work is identical to Step 3's: 10,000 books, 10,000 copies, 6 members, 10 loans (8 unreturned), 1 ingestion run, and unchanged initialization markers.
+- **No write request was sent to the operational API.** All write evidence came from tests or the disposable project.
+- After the test runs, the only `library%` database on the server was `library`.
+
+### OpenAPI
+
+`/openapi.json` (OpenAPI 3.1.0, "Library API" 1.0.0) lists 17 operations on 10 paths and 24 schemas. Summary: `test-results/2026-12-06-step4-openapi-summary.txt`.
+
+### Not yet verified
+
+- CORS from a real browser at `http://localhost:5173` (George's integration).
+- The Windows instructions.
+- `report.html` with an exported log.
+- A first start with no cached images.
