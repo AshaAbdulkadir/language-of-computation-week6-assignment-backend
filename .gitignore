@@ -1,0 +1,18 @@
+# Local environment overrides (never committed)
+.env
+
+# Python and pytest caches
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+venv/
+
+# Local database files and exported logs
+*.db
+/ingestion-log.json
+
+# Editor and operating system files
+.DS_Store
+.idea/
+.vscode/
