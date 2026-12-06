@@ -106,9 +106,21 @@ GET /api/nope        404  {"error":{"code":"not_found","message":"No resource ex
 - After the test session, the only `library%` database on the server was `library`, because the test databases had been dropped.
 - The operational fingerprint fixture compared real values (it was not reporting "unavailable"), and the session passed.
 
+### Fresh clone in an isolated Compose project
+
+To prove the pushed branch works from GitHub alone, without touching the operational stack (S1):
+- Cloned `feature/foundation` (`b760545`) into a temporary folder. `shasum -a 256 -c module4/SHA256SUMS` reported OK for all 9 files. This includes `books-batch2.csv`, whose CRLF line endings `.gitattributes` preserves. The clone was identical to the local working tree.
+- Started it as the separate project `week6-library-freshclone` on `127.0.0.1:8001`, with its own volume `week6-library-freshclone_pgdata`. Healthy 11 s after `up --build`, with `books: 10000`.
+- In that project: Module 6 tests 72 passed (7.36 s); Module 4 suite 59 passed (6.16 s).
+- **Destructive reset (T19, disposable project only):**
+  - `docker compose -p week6-library-freshclone down -v` removed only `week6-library-freshclone_pgdata`. `week6-library_pgdata` remained.
+  - The next `up` re-initialized from scratch (10,000 books, 10,000 copies) and was healthy in 11 s.
+- The operational fingerprint was identical before and after all of the above.
+- The disposable project, its volume, and its image were then removed.
+
 ### Not yet verified
 
 - Opening the exported log in `module4/report.html`: this needs a person to choose the file in a browser.
 - The Windows instructions, on a Windows computer (George).
 - CORS from a real browser on `http://localhost:5173`. Only the test client checked it.
-- T19, a destructive reset in an isolated Compose project. Not run in this step.
+- A first start on a computer that has never downloaded the images. All timings above had the base images cached.
