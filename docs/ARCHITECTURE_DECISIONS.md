@@ -6,7 +6,7 @@
 
 Decisions D1 to D18 were approved after discovery. Decisions A1 to A12 were proposed in the Step 2 design and approved, together with ten required safeguards, recorded here as S1 to S10. (They are numbered S so they cannot be confused with the clarifications C1 to C9 in `module4/rules.md`.)
 
-**State** says where each decision stands in the code: **Implemented** (in this branch, with evidence), **Planned** (for the API step), or **Policy** (a working rule, not code).
+**State** says where each decision stands in the code: **Implemented** (with evidence in `TEST_RESULTS.md`) or **Policy** (a working rule, not code). As of Step 5, no decision is still planned.
 
 ## Approved decisions D1 to D18
 
