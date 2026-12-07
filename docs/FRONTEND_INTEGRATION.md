@@ -8,7 +8,7 @@ Everything the React frontend needs to integrate with the backend. The running A
 |---|---|
 | Repository | `https://github.com/AshaAbdulkadir/language-of-computation-week6-assignment-backend` (public) |
 | Branch | `main` |
-| GitHub account to invite to the frontend repository | `AshaAbdulkadir` (not `aabdulkadir2024`) |
+| GitHub account to invite to the frontend repository | `AshaAbdulkadir` |
 
 From the folder that **contains** your frontend folder (PowerShell):
 
@@ -32,6 +32,7 @@ language-of-computation/
 - **Explore:** `http://localhost:8000/docs` (Swagger UI) lets you try every endpoint.
 - **Stop:** `docker compose down` keeps the data. **`docker compose down -v` deletes all data**; use it only to deliberately start over.
 - **Windows status:** the backend has been verified on macOS (Apple silicon) only. **Please follow the README's Windows steps exactly and report anything that does not work as written.** The images are published for amd64, and line endings are forced to LF, but this has not yet been run on Windows.
+  - **Update, 2026-12-06:** done. George followed the README's Windows steps exactly on Windows 11 (WSL 2); they worked as written, and all 223 tests passed. George's three suggestions (a troubleshooting row for "`docker` is not recognized", a Git Bash warning, and the README status line) are now in the README. Details: [`TEST_RESULTS.md`](TEST_RESULTS.md#windows-verification-by-george-2026-12-06).
 
 ## 2. URLs, authentication, and CORS
 
@@ -289,7 +290,7 @@ All are additive except the member status name.
 
 ## 10. Known limitations
 
-- **Windows:** not yet run on Windows. Your confirmation is the remaining check.
+- **Windows:** not yet run on Windows. Your confirmation is the remaining check. *Update, 2026-12-06: confirmed by George; 223 of 223 tests pass on Windows 11. No longer a limitation.*
 - **Accents:** search is accent-sensitive.
 - **CORS rejection format:** a CORS preflight from a non-approved origin gets a plain-text 400 from the CORS layer, not the JSON error format. You will not see this from the approved origins.
 - **Demo data drifts:** the demonstration loans are dated from the database's first start, so their statuses change day by day. By the December 10 presentation they will have moved.

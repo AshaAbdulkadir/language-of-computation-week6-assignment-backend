@@ -21,7 +21,7 @@ A library application for managing books, members, and loans, built on the origi
 | Docker setup, PostgreSQL schema, automatic data loading, health check | Done |
 | Books, members, loans, and dashboard API (17 operations) | Done |
 | Tested on macOS (Apple silicon) | Yes: 164 Module 6 tests and the 59 Module 4 regression tests pass |
-| Tested on Windows | **Not yet.** George will confirm the Windows steps below. |
+| Tested on Windows | Yes: on 2026-12-06 George followed the Windows steps below exactly on Windows 11 (WSL 2), and all 223 tests passed (164 Module 6, 59 Module 4). See [`docs/TEST_RESULTS.md`](docs/TEST_RESULTS.md#windows-verification-by-george-2026-12-06). |
 
 ## Prerequisites
 
@@ -50,7 +50,7 @@ You do **not** need Python, PostgreSQL, Node, a `.env` file, or a separate datas
    docker compose up --build
    ```
 
-   The first start downloads the Python and PostgreSQL base images (a few hundred MB), installs the Python packages, creates the database, and loads the books. On the development Mac, with the base images already downloaded, an uncached build took about 9 seconds and the API was healthy about 11 seconds after starting; loading the data itself takes about one second. A computer that has never downloaded the base images will take longer, depending on its connection.
+   The first start downloads the Python and PostgreSQL base images (a few hundred MB), installs the Python packages, creates the database, and loads the books. On the development Mac, with the base images already downloaded, an uncached build took about 9 seconds and the API was healthy about 11 seconds after starting; loading the data itself takes about one second. A computer that has never downloaded the base images will take longer, depending on its connection. As one observed example, not a guarantee: on George's Windows computer, with no base images yet, the API was healthy 32 seconds after the first `docker compose up --build -d`.
 
    To run in the background instead: `docker compose up --build -d`. Then `docker compose ps` should show both `week6-library-api-1` and `week6-library-db-1` as `healthy`.
 
@@ -145,6 +145,7 @@ docker compose run --rm -w /app/module4 api python -m pytest
 
 - **The first command runs the 164 Module 6 tests.** They create, use, and drop their own databases whose names end in `_test`. They never send requests to the application database, and they fail if it changes during the run.
 - **The second runs the unchanged 59-case Module 4 regression suite.**
+- **On Windows, run both commands in PowerShell.** In Git Bash the second command fails before any test runs, because Git Bash rewrites the container folder `/app/module4` into a Windows path.
 - Recorded results are in [`docs/TEST_RESULTS.md`](docs/TEST_RESULTS.md).
 
 ## Troubleshooting
@@ -152,6 +153,7 @@ docker compose run --rm -w /app/module4 api python -m pytest
 | Symptom | Cause and fix |
 |---|---|
 | `Cannot connect to the Docker daemon` or `docker: command not found` | Docker Desktop is not running or not installed. Start it and wait until the engine is running. |
+| `docker` is not recognized (Windows), right after installing Docker Desktop | The terminal was opened before Docker was installed, so it has not picked up the new command. Close it and open a new PowerShell window. |
 | `port is already allocated` or `address already in use` for 8000 | Another program uses port 8000. Find it with `lsof -nP -iTCP:8000 -sTCP:LISTEN` (macOS) or `Get-NetTCPConnection -LocalPort 8000 -State Listen` (PowerShell) and stop it. Alternatively set `API_PORT=8001` in a `.env` file (copy `.env.example`), but the frontend and the assignment expect 8000. |
 | Health shows `503` with `database_unavailable` | The database container is not running or not ready. Check `docker compose ps` and `docker compose logs db`. The API recovers by itself within seconds once the database is back. |
 | Health shows `503` with `database_not_initialized` | Initialization did not finish. Check `docker compose logs api` for the error; the next start retries cleanly. |
