@@ -68,7 +68,7 @@
 
 **Open items at the end of Step 3**
 
-- **Commit identity.** The global Git configuration on this computer commits as `Asha Abdulkadir <169194853+aabdulkadir2024@users.noreply.github.com>`. Weeks 3 and 4 were committed the same way. GitHub therefore credits these commits to the `aabdulkadir2024` account, not `AshaAbdulkadir`, even though `AshaAbdulkadir` owns the repository. (Resolved in Step 3B.)
+- **Commit identity.** The global Git configuration on this computer commits with the noreply address of a different GitHub account of Asha's, not `AshaAbdulkadir`. Weeks 3 and 4 were committed the same way. GitHub therefore credits these commits to that other account, even though `AshaAbdulkadir` owns the repository. (Resolved in Step 3B.)
 - The foundation branch waited for review (D1).
 
 ## 2026-12-06: Foundation review and merge (Step 3B)
@@ -179,3 +179,122 @@ Ownership and authentication were already `AshaAbdulkadir`, but commits carried 
 - The collaborator invitation to `AshaAbdulkadir` (George sends it) and Asha's invitation of `Georgec4444` to the backend.
 - Sending the handoff, and the Canvas submission.
 - Optionally, preparing a fresh demonstration database for the 2026-12-10 presentation, in a disposable project (S1).
+
+## 2026-12-06: Collaboration, cross-platform verification, and integration review (Steps 6 to 9)
+
+*Appended after Step 5. The sections above are kept as written; their "open items" describe the state at that time. This section records what happened since and the current status.*
+
+**Links to George's records** are pinned to frontend commit `5db6b06` (`main` on 2026-12-06), so they keep pointing at the text cited here.
+
+### Collaboration and access
+
+- **Invitations, both ways, accepted.**
+  - Asha invited `Georgec4444` to this repository. George accepted, and GitHub lists George with **write** access.
+  - George re-sent the frontend invitation to `AshaAbdulkadir`. Asha accepted, and GitHub lists `AshaAbdulkadir` with **write** access to the frontend.
+  - Both verified with the GitHub API in Step 8.
+- **Identity:** since `713602b`, every commit uses the repository-only academic identity. The first seven commits (`9daca5b` to `aa63559`) carry the computer's global noreply address, as recorded in Step 3B; they were kept unchanged, history was not rewritten, and the global Git configuration was not changed.
+- **Merge conflicts: none observed.**
+  - This repository's pull requests #1 and #2 merged without conflicts.
+  - On the frontend, pull requests #17 (documentation) and #18 (code) each merged cleanly into `main` and with each other in a local check with `git merge-tree`, and GitHub reported both as mergeable on 2026-12-06. Neither had been merged yet, so this describes their state at that time.
+
+### Windows verification by George
+
+All of this was done and recorded by George, on George's computer; it is summarized here with credit.
+
+- **Installation** ([log, lines 2461 to 2499](https://github.com/Georgec4444/language-of-computation-week6-assignment-frontend/blob/5db6b061a3e2d1efe68bac235b65a85ef0da20ee/DEVELOPMENT_LOG.md#L2461-L2499)):
+  - WSL 2 and Docker Desktop 4.101.0 installed on Windows 11.
+  - In a PowerShell window opened before the installation, `docker` was "not recognized". A new window fixed it.
+- **Backend run** ([log, lines 2527 to 2582](https://github.com/Georgec4444/language-of-computation-week6-assignment-frontend/blob/5db6b061a3e2d1efe68bac235b65a85ef0da20ee/DEVELOPMENT_LOG.md#L2527-L2582)):
+  - The README's Windows steps were followed exactly and "worked as written. Nothing had to be guessed."
+  - Observed in that environment: healthy 32 s after the first start, including base image downloads.
+  - **223 of 223 tests passed** (164 and 59), with all test names identical to the Mac run ([evidence](https://github.com/Georgec4444/language-of-computation-week6-assignment-frontend/blob/5db6b061a3e2d1efe68bac235b65a85ef0da20ee/presentation-evidence/backend-tests-mac-and-windows/README.md)).
+  - Full results: `TEST_RESULTS.md`, "Windows verification by George".
+- **README feedback.** George identified three improvements ([log, lines 2579 to 2581](https://github.com/Georgec4444/language-of-computation-week6-assignment-frontend/blob/5db6b061a3e2d1efe68bac235b65a85ef0da20ee/DEVELOPMENT_LOG.md#L2579-L2581)):
+  1. The README status line still said "Tested on Windows: Not yet".
+  2. The troubleshooting table did not mention opening a new terminal after installing Docker.
+  3. Nothing warned that the Module 4 command fails in Git Bash.
+- **A fourth point was withdrawn by George.** It concerned 23 source columns versus 22 fields in `raw`. George withdrew it before sending, because `API_CONTRACT.md` already answers it: `raw` holds the 22 supplier fields besides `book_id` ([log, line 2678](https://github.com/Georgec4444/language-of-computation-week6-assignment-frontend/blob/5db6b061a3e2d1efe68bac235b65a85ef0da20ee/DEVELOPMENT_LOG.md#L2678)). No change was needed.
+
+### Frontend and backend integration
+
+Two separate implementations exist. Only George's is the official frontend.
+
+| | Local integration experiment (Asha) | Official integration (George) |
+|---|---|---|
+| Purpose | Check the backend contract from the frontend side before George's work arrived | The submitted frontend |
+| Where | Local branch `local/integration-test` (`4a89381`) in Asha's clone of the frontend; never pushed; kept with its evidence outside both repositories | Frontend pull request #18, `feature/backend-integration` at `007b9c0` (7 commits) |
+| Status | Preserved for reference; not merged into George's work | Approved by Asha; waiting for George to merge |
+
+- **Step 7A, compatibility assessment** (read-only):
+  - George's interface before integration was compared with this API.
+  - Twelve differences (D1 to D12) were recorded, for example a client-sent due date, one name field instead of two, "inactive" instead of "suspended", and browser-side search over 10,000 books.
+  - Open question O-1: search by due date, which the API does not support.
+- **Step 7C, local experiment:**
+  - A disposable backend (`week6-library-int`, port 8001) took every write.
+  - The experiment passed its own 21 browser checks.
+  - George's test suite found three layout regressions in the experiment, which were fixed. It also found one problem in George's code (N1, a long email tooltip that made the page scroll sideways).
+- **Step 8, acceptance testing of George's pull request #18 on Asha's Mac:**
+  - Set-up: macOS, Chrome. The app was built against the disposable backend on port 8001, and the destination was confirmed before any write.
+  - Lint and build: clean.
+  - George's suite, read-only run: 257 passed, 3 failed, 6 observations.
+  - George's suite, write-enabled run (`--write`): 311 passed, 3 failed, 6 observations, 0 console errors.
+  - The 3 failures were the same in both runs: R2 twice, and the landscape margin once (below).
+  - Supplementary checks: 10 of 11 passed. They covered a real database outage (database container stopped, then started), recovery, data kept after a full backend restart, and every request going to port 8001.
+  - Every business rule was exercised through the interface: server-set due dates, duplicate ISBN and email, the 5-loan limit, unavailable books, suspended members, deletion restrictions, and search-aware tab counts.
+  - The operational database's fingerprint was identical before and after.
+  - Findings for George, both minor and non-blocking:
+    - R1: the year field uses the number keypad, which has no minus key on iPhone, although the hint asks for one for BCE years.
+    - R2: the page controls do not wrap at 320 px with macOS fonts.
+  - Recorded separately, not a defect: a landscape test's 10% margin left 7.2% on the Mac, with nothing cut off.
+  - N1 was fixed by George. O-1 is handled by the interface not offering date search.
+- **Physical iPhone testing (George):**
+  - On an iPhone 17 Pro over 5G through a tailnet-only Tailscale address, George completed **visual checks**: connection, all four pages, Loans in landscape, and numbers matching the test database.
+  - George's checklist marks the **interaction tests on the phone as not yet performed**: checkout, return, book and member changes, search, and paging.
+  - Transactions were verified in desktop browsers on Windows and Mac, not on the physical phone.
+
+### Formal pull request reviews (2026-12-06, 21:25 CST)
+
+- Frontend pull request #18: **Approved** at `007b9c0` ([review](https://github.com/Georgec4444/language-of-computation-week6-assignment-frontend/pull/18#pullrequestreview-6215244968)).
+  - Included the Mac results, R1 and R2, and answers to George's four questions.
+  - Recommended a separate demonstration database instead of `docker compose down -v`, unless both partners agree the existing records can be discarded.
+- Frontend pull request #17: **Comment** at `baffde0` ([review](https://github.com/Georgec4444/language-of-computation-week6-assignment-frontend/pull/17#pullrequestreview-6215245059)): six documentation corrections, for example the accepted invitations and the iPhone wording.
+- **Deferred enhancement:** George suggested that refusal messages name the member or book instead of its number (pull request #18). The API is left unchanged until after the assignment.
+
+### Documentation improvements from the collaboration (this step)
+
+- `README.md`:
+  - The Windows status line now reports George's verification.
+  - A troubleshooting row for "`docker` is not recognized" was added.
+  - A PowerShell and Git Bash note was added under "Run the tests".
+  - George's observed first-start time on a computer without cached images was added, as one measurement in that environment.
+- `TEST_RESULTS.md`: an appended Windows verification section, crediting George, with links to the original evidence. It also gives the current status of the earlier "not yet verified" items.
+- `FRONTEND_INTEGRATION.md`: dated updates beside the two original Windows statements, which are kept.
+- No application code, test, schema, business rule, Docker file, dependency, dataset, or Module 4 file changed.
+
+### AI mistakes and corrections
+
+| # | Mistake | Effect | Correction |
+|---|---|---|---|
+| 17 | In the Step 7C experiment, three layout regressions were introduced: a second navigation landmark, page controls overflowing at phone widths, and a dashboard number overflowing its card | Would have broken George's accessibility and layout checks | Found by running George's unchanged suite against the experiment; all three fixed |
+| 18 | The Step 7C browser test read a stale search result | 3 false failures in the first run | Confirmed against the database, then fixed with content-based waits |
+| 19 | The first Step 7C write-up miscounted the categories of George's failing checks | A wrong breakdown in the report | Recounted by name: 11, 4, 14, 6, and 3 (38) |
+| 20 | A first `npm install` in the frontend clone changed George's `package-lock.json` (metadata only) | An unintended change in George's file, locally | Restored from Git; dependencies installed with `npm ci` instead |
+| 21 | In Step 8, the read-only database fingerprint script named a table `copies`; the table is `book_copies` | The script failed before reading anything | Corrected and rerun |
+| 22 | In Step 8, a safety check expected the wrong output format from `docker compose ps` | The test refused to run, as designed, before any write | Corrected the pattern and reran |
+
+### Lessons
+
+- A written compatibility list (D1 to D12) built from the real `openapi.json` turned integration surprises into a checklist.
+- Every write test needs a disposable database, and the destination should be proved (served configuration, network log, fingerprints) before the first write.
+- A README is tested best by someone who did not write it, on a computer the author does not have. George's run found three improvements in a README that already worked.
+- Another person's test suite finds what the author's own tests miss.
+- Layout results differ between macOS and Windows fonts; test on both.
+- Describe device testing precisely: visual checks on a real phone are not transactions on a real phone.
+
+### Open items (as of 2026-12-06, 22:00 CST)
+
+- **George:** merge pull request #18, then #17. Both are open; George's `main` does not yet contain the integration. Optional follow-ups: R1, R2, and removing the Tailscale entry after phone testing.
+- **Both:**
+  - Submit both repository links in Canvas, one per line, by 2026-12-09, 11:59 PM.
+  - Prepare the 2026-12-10 presentation, with a fresh demonstration database in a separate Compose project if new loan dates are wanted.
+- **Asha:** the backend and Mac sections of George's Module 8 presentation notes (sections 2 and 8).

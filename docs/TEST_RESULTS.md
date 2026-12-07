@@ -269,3 +269,47 @@ A disposable Compose project (`week6-library-demo`, port 8001, its own volume) w
 
 - **Windows:** not run on Windows. George must confirm the README's Windows steps.
 - **First start on a brand-new computer:** the base image download was not measured.
+
+## Windows verification by George (2026-12-06)
+
+**Added 2026-12-06, after the Step 5 run above.** The "Not yet verified" and "Not verified" lists in the earlier sections are kept as they were written; this section records what has been verified since. All results below were run and recorded by George (`Georgec4444`) on George's own computer, in the frontend repository. They are summarized here credited to George, not re-run.
+
+### Environment and method
+
+| Item | Value |
+|---|---|
+| Computer | Windows 11 Home, 64-bit (amd64), Docker Desktop with WSL 2 |
+| Docker Desktop, Engine, Compose | 4.101.0, 29.10.1, v5.8.1 |
+| Backend code | `main` at `473c12f` |
+| Method | The README's Windows steps, followed exactly, in PowerShell. Nothing had to be guessed. |
+
+### Results
+
+| Check | Result |
+|---|---|
+| First `docker compose up --build -d`, with no base images downloaded before | Observed on this computer and connection: returned after 30 s; `/api/health` showed `"books":10000` 32 s after the start |
+| Module 6 tests, `docker compose run --rm api pytest` | 164 passed, 0 failed, 30.54 s |
+| Module 4 regression, `docker compose run --rm -w /app/module4 api python -m pytest` | 59 passed, 0 failed, 5.97 s |
+| Verbose rerun of both suites (raw output kept) | 164 passed (30.05 s) and 59 passed (5.96 s) |
+| Test names compared with the Mac run | All 223 names identical; every test passed on both computers |
+| `/docs`, `/openapi.json` | 200; the live specification is identical to `docs/openapi.json` |
+| Module 4 file checksums on the Windows checkout | All 9 pass (line endings forced to LF, as designed) |
+| Application data during the test runs | Dashboard counts identical before and after each suite |
+
+**One failure, not caused by the backend.** A first attempt at the Module 4 command was typed into Git Bash instead of PowerShell. Git Bash rewrote `/app/module4` into a Windows path and Docker refused it before any test ran. Rerun in PowerShell, as the README says, it passed. The README now warns about this.
+
+### George's original evidence (pinned to commit `5db6b06` of the frontend repository)
+
+- Windows installation of WSL 2 and Docker Desktop: [`DEVELOPMENT_LOG.md`, lines 2461 to 2499](https://github.com/Georgec4444/language-of-computation-week6-assignment-frontend/blob/5db6b061a3e2d1efe68bac235b65a85ef0da20ee/DEVELOPMENT_LOG.md#L2461-L2499)
+- The backend run on Windows, timings, and README feedback: [`DEVELOPMENT_LOG.md`, lines 2527 to 2582](https://github.com/Georgec4444/language-of-computation-week6-assignment-frontend/blob/5db6b061a3e2d1efe68bac235b65a85ef0da20ee/DEVELOPMENT_LOG.md#L2527-L2582)
+- Mac and Windows comparison: [`presentation-evidence/backend-tests-mac-and-windows/README.md`](https://github.com/Georgec4444/language-of-computation-week6-assignment-frontend/blob/5db6b061a3e2d1efe68bac235b65a85ef0da20ee/presentation-evidence/backend-tests-mac-and-windows/README.md)
+- Raw Windows output: [`2026-12-06-windows-module6-tests.txt`](https://github.com/Georgec4444/language-of-computation-week6-assignment-frontend/blob/5db6b061a3e2d1efe68bac235b65a85ef0da20ee/presentation-evidence/backend-tests-mac-and-windows/2026-12-06-windows-module6-tests.txt) and [`2026-12-06-windows-module4-tests.txt`](https://github.com/Georgec4444/language-of-computation-week6-assignment-frontend/blob/5db6b061a3e2d1efe68bac235b65a85ef0da20ee/presentation-evidence/backend-tests-mac-and-windows/2026-12-06-windows-module4-tests.txt)
+
+### Current status of the earlier "not yet verified" items
+
+| Item (from the Step 3 to 5 sections) | Status now | Evidence |
+|---|---|---|
+| The Windows instructions on a Windows computer | **Verified** by George | This section |
+| A first start with no cached base images | **Verified** by George: healthy in 32 s in that environment (one observation, not a benchmark) | This section |
+| CORS from a real browser at `http://localhost:5173` | **Verified** in Step 5, and since by George's integrated frontend (pull request #18) in real browsers on Windows and Mac | Step 5 section above; `DEVELOPMENT_LOG.md` (2026-12-06, Steps 6 to 9) |
+| Opening the exported log in `module4/report.html` | **Verified** in Step 5 in headless Chrome | Step 5 section above |
